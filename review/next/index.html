@@ -649,6 +649,7 @@
   // The server's view of the issue: draw it, keeping what is open on the page (a note being typed, a proposal being weighed).
   function applyView(d, opts){
     opts = opts || {};
+    if(SC.steps.length) notesFromView(d);
     var keepTop = opts.stable && rowEls[opts.stable] ? rowEls[opts.stable].getBoundingClientRect().top : null;
     view = d;
     sections = d.preview ? [] : (d.sections || []).slice().sort(function(a, b){ return a.index - b.index; });
@@ -1408,7 +1409,9 @@
       var title = key === "newsletter" ? (view && view.subject_line) || "This week's issue"
         : key === "points" ? (SC.notes ? SC.notes.notes.map(function(x){ return x.subject; }).join(" · ") : "This week's notes")
         : key === "slides" ? "This week's slides" : "Last week's numbers";
-      var then = a === "yes" ? (key === "points" ? "Goes out as you." : key === "newsletter" ? "Goes out Tuesday." : "Posts on Instagram.")
+      // an approved Instagram card says what its own status line says (it may be on hold with the newsletter, or not switched on)
+      var igSaid = key === "slides" ? slidesStatus.textContent : key === "workpost" ? wpStatus.textContent : "";
+      var then = a === "yes" ? (key === "points" ? "Goes out as you." : key === "newsletter" ? "Goes out Tuesday." : igSaid.replace(/^(Slides approved|Approved)( \(you approved it by text\))?\.\s*/, "") || "Approved.")
         : a === "no" ? (key === "points" ? cap(asstName()) + " sends them, like always." : key === "newsletter" ? "Not going out this week." : "Not posting this week.")
         : key === "newsletter" ? "Goes out Tuesday on its own." : key === "points" ? cap(asstName()) + " sends them, like always." : "Won't post without your yes.";
       t.appendChild(mk("b", null, title)); t.appendChild(mk("span", null, LABEL[key] + ". " + then)); li.appendChild(t);
@@ -1469,8 +1472,17 @@
     el("ptDecide").classList.toggle("hide", !decide);
     st.classList.toggle("hide", decide);
     st.className = "sc-state " + (a === "yes" ? "yes" : "no") + (decide ? " hide" : "");
-    st.textContent = a === "yes" ? "These go out as you this week." : a === "no" ? cap(asstName()) + " sends this week's notes, like always." : "These can't be answered any more.";
+    st.textContent = n.gone ? "Your newsletter changed, so these notes don't match it any more. " + cap(asstName()) + " sends this week's notes, like always."
+      : a === "yes" ? "These go out as you this week." : a === "no" ? cap(asstName()) + " sends this week's notes, like always." : "These can't be answered any more.";
     el("ptChange").classList.toggle("hide", decide || !a || n.gone === true);
+  }
+  // the issue's words changed (a section was rewritten): the set no longer matches it and no answer to it counts
+  function notesGone(){ if(!SC.notes) return; SC.notes.gone = true; SC.notes.status = "held"; SC.ptChanging = false; paintPoints(); paintRail(); }
+  // every answer the server sends back carries the card as it stands now
+  function notesFromView(d){
+    if(!SC.notes || !d || d.preview) return;
+    if(d.agent_notes && Array.isArray(d.agent_notes.notes)){ SC.notes = d.agent_notes; SC.ptChanging = false; paintPoints(); }
+    else notesGone(); // a server that sent notes once sends them with every view while they still match
   }
   el("ptChange").addEventListener("click", function(){ SC.ptChanging = true; paintPoints(); });
   function pointsAnswer(action){
@@ -1492,9 +1504,7 @@
       if(d.error === "notes_changed"){ msg.textContent = "These notes changed since the page loaded. Take another look before you answer."; return; }
       if(d.error === "not_found"){
         // the issue's words changed (a section was rewritten), so these notes no longer match it
-        SC.notes.gone = true; SC.notes.status = "held"; SC.ptChanging = false; paintPoints(); paintRail();
-        el("ptState").textContent = "Your newsletter changed, so these notes don't match it any more. " + cap(asstName()) + " sends this week's notes, like always.";
-        return;
+        notesGone(); return;
       }
       msg.textContent = "Couldn't save that. Please try again.";
     });
@@ -1507,8 +1517,11 @@
     SC.d = d;
     var who = d.assistant_name ? String(d.assistant_name).trim() : "";
     SC.asst = who; SC.first = d.agent_first_name ? String(d.agent_first_name).trim() : "";
-    el("scAsst").textContent = who || "Your assistant";
-    var ini = initials(who) || "✓"; el("scAv").textContent = ini; el("scAvM").textContent = ini;
+    // no name of its own: one plain line, no avatar letters to guess at
+    el("scAsst").textContent = who || "This week's sign-off";
+    document.querySelector(".sc-kicker").classList.toggle("hide", !who);
+    var ini = initials(who); el("scAv").textContent = ini; el("scAvM").textContent = ini;
+    el("scAv").classList.toggle("hide", !ini); el("scAvM").classList.toggle("hide", !ini);
     var wk = weekLabel(d.week_start_date).replace(/^Issue for the week/, "Week"); if(wk) el("scWeek").textContent = wk;
     var steps = ["newsletter"];
     if(!d.preview && d.agent_notes && Array.isArray(d.agent_notes.notes) && d.agent_notes.notes.length){ SC.notes = d.agent_notes; steps.push("points"); paintPoints(); }

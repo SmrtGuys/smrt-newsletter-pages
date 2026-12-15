@@ -106,7 +106,7 @@
   .bar-info{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline;}
   .bar-info p{margin:0;font-size:.875rem;line-height:1.4;color:var(--muted);}
   .bar-count{font-weight:700;}
-  .bar-msg.err{color:var(--red);}
+  .bar-msg.err{color:var(--red);text-wrap:pretty;}
   .bar.away{transform:none;pointer-events:auto;}
   .bar button,.slides-action button,.wp-actions button,.sc-decide button{min-height:48px;font-size:1rem;font-weight:800;border-radius:var(--radius);padding:12px 16px;border:1px solid transparent;flex:1;transition:background .15s ease,border-color .15s ease,opacity .15s ease;}
   .approve{background:var(--navy);color:#fff;border-color:var(--navy) !important;}
@@ -119,7 +119,7 @@
   .result.approved .icon{background:var(--green-soft);color:var(--green);}
   .result.held .icon,.result.revised .icon{background:#F1F3F8;color:var(--muted);}
   .result h2{grid-column:2;font-family:var(--font-head);font-size:1.1rem;line-height:1.3;color:var(--navy);margin:5px 0 3px;}
-  .result p{grid-column:2;font-size:.94rem;color:var(--muted);margin:0;line-height:1.5;}
+  .result p{grid-column:2;font-size:.94rem;color:var(--muted);margin:0;line-height:1.5;text-wrap:pretty;}
   @keyframes scrise{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
 
   /* FEA-MWTKOVXP: the rows laid over the gaps in the email (unchanged in what they do) */
@@ -983,7 +983,7 @@
   function have(){ return people() + (view && view.reached === 1 ? " has it" : " have it"); }
   // the line under the title says where the newsletter stands, so an approved issue never asks to be approved
   function paintSetup(d){
-    el("nlSetup").textContent = stopped() ? "You stopped it partway. " + cap(people()) + " already got it. Nobody else will."
+    el("nlSetup").textContent = stopped() ? "You stopped it partway. " + cap(people()) + " already got it. The rest of your list won't."
       : d.held ? "Held, so it isn't going out this week. This is how it reads."
       : d.signed_off && sentAll() ? "It's out. " + cap(have()) + ", exactly as it reads here."
       : d.signed_off && sending() ? "It's going out now. " + cap(have()) + " so far, exactly as it reads here."
@@ -1126,7 +1126,9 @@
       }, delays[i]);
     })();
   }
+  var slidesNow = null; // the approved slides as last heard, from the page's load or from a tap on this visit
   function showApproved(s){
+    slidesNow = s;
     watchPosting(s);
     var t = postingText(s);
     approveSlides.classList.add("hide");
@@ -1883,8 +1885,10 @@
     });
   });
   // What a hold did, said from where the send was: nothing goes out, or who already got it.
+  // Slides follow an email that has gone out, and stopping it partway does not bring it back, so approved slides still go up.
+  function slidesStill(){ var s = slidesNow; return s && (s.posting === "planned" || s.posting === "scheduled") ? " Your approved Instagram slides still go up." : ""; }
   function sayHeld(){
-    if(stopped()) result("held", "Stopped", cap(people()) + " already got it. Nobody else will. Changed your mind? Tap Send it to the rest.");
+    if(stopped()) result("held", "Stopped", cap(people()) + " already got it. The rest of your list won't." + slidesStill() + " Changed your mind? Tap Send it to the rest.");
     else result("held", "Held", "Nothing goes out this week. Changed your mind? Tap Send it after all.");
   }
   el("holdBtn").addEventListener("click", function(){

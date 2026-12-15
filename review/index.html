@@ -191,6 +191,13 @@
   .bar{transition:transform .2s ease;}
   .bar.away{transform:translateY(110%);pointer-events:none;}
   @media (max-width:420px){ .wrap{padding-left:16px;padding-right:16px;} }
+  /* OPE-MXNPPY0I: the holiday note is answered on the one-card page; this page points to it */
+  .holnote{display:flex;align-items:center;gap:14px;background:var(--white);border:1px solid var(--border);border-left:4px solid var(--red);border-radius:14px;padding:14px 16px;margin:0 0 18px;}
+  .holnote-t{flex:1;min-width:0;}
+  .holnote-t b{display:block;font-size:15px;line-height:1.35;color:var(--ink);}
+  .holnote-t span{display:block;margin-top:2px;font-size:13px;line-height:1.45;color:var(--muted);}
+  .holnote a{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;background:var(--navy);color:#fff;font-size:14px;font-weight:700;text-decoration:none;}
+  @media (max-width:420px){ .holnote{flex-direction:column;align-items:stretch;} .holnote a{justify-content:center;} }
   .hide{display:none !important;}
   @keyframes rise{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
   @media(prefers-reduced-motion:reduce){
@@ -201,6 +208,11 @@
 <body>
   <div class="wrap">
     <p class="eyebrow" id="eyebrow">SMRT &middot; Newsletter sign-off</p>
+
+    <div id="holnote" class="holnote hide" role="region" aria-label="Your holiday note">
+      <div class="holnote-t"><b id="holnoteT">Your holiday note to past clients is ready.</b><span id="holnoteS"></span></div>
+      <a id="holnoteA" href="#">Read it</a>
+    </div>
 
     <div id="banner" class="banner hide">
       <h1 id="subject">Weekly Market Update</h1>
@@ -1166,6 +1178,15 @@
     el("subject").textContent = d.subject_line || "Weekly Market Update";
     el("weekmeta").textContent = weekLabel(d.week_start_date);
     banner.classList.remove("hide");
+    // OPE-MXNPPY0I: the holiday note waits on its own yes, on the one-card page (same link code)
+    if(!d.preview && d.holiday && d.holiday.text_id){
+      var ha = d.holiday.answer;
+      el("holnoteT").textContent = ha === "approved" ? "Your holiday note is approved." : ha === "skipped" ? "No holiday note this year." : "Your holiday note to past clients is ready.";
+      el("holnoteS").textContent = ha ? "You can still change your answer." : "It goes out from you, with each person's name, once you say yes. Change any words you like.";
+      el("holnoteA").textContent = ha ? "See it" : "Read it";
+      el("holnoteA").href = "/review/next/?t=" + encodeURIComponent(token) + "#holiday";
+      el("holnote").classList.remove("hide");
+    }
     showSlides(d); // the slides never wait on, or follow, the newsletter's state
     if(!d.preview) showWorkPost(d); // FEA-MWTGYZXR: nor does Monday's post
     showIssue(d);

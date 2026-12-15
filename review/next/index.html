@@ -219,6 +219,28 @@
   .sc-state.yes{background:var(--green-soft);color:var(--green);border:1px solid rgba(46,158,107,.35);} .sc-state.yes::before{background:var(--green-2);}
   .sc-state.no{background:#F1F3F8;color:var(--muted);border:1px solid var(--line);} .sc-state.no::before{background:var(--line-strong);}
 
+  /* ---- OPE-MXNPPY0I: the holiday note. The email as each past client reads it, words editable in place ---- */
+  .hol{margin-top:22px;max-width:680px;border:1px solid var(--line);border-radius:var(--radius);background:#fff;overflow:hidden;}
+  .hol .mail{display:block;border-top:0;}
+  .hol-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px 10px 18px;border-bottom:1px solid var(--line);background:#FAFBFD;}
+  .hol-tag{margin:0;font-size:.78rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);}
+  .hol-tag.mine{color:var(--green);}
+  .hol-edit{padding:16px 18px 18px;display:grid;gap:14px;}
+  .hol-edit label{display:grid;gap:6px;font-size:.86rem;font-weight:700;color:var(--ink);}
+  .hol-edit input,.hol-edit textarea{width:100%;border:1px solid var(--line-strong);border-radius:var(--radius);background:#fff;color:#1d2433;padding:10px 12px;font:inherit;font-size:1rem;line-height:1.6;font-weight:400;}
+  .hol-edit input{font-weight:700;}
+  .hol-edit textarea{min-height:260px;resize:none;overflow:hidden;}
+  .hol-edit input:focus,.hol-edit textarea:focus{outline:3px solid rgba(22,41,75,.25);outline-offset:0;border-color:var(--navy);}
+  .hol-how{margin:-4px 0 0;font-size:.86rem;color:var(--muted);line-height:1.5;}
+  .hol-how code{font:inherit;font-weight:700;color:var(--red);background:var(--red-soft);border-radius:4px;padding:0 4px;}
+  .hol-fix{margin:0;padding:10px 12px;background:var(--warn-soft);border:1px solid #F1DFAE;border-radius:var(--radius);}
+  .hol-fix b{display:block;font-size:.9rem;color:var(--warn);margin:0 0 4px;}
+  .hol-fix ul{margin:0;padding:0 0 0 18px;font-size:.9rem;line-height:1.5;color:var(--ink);}
+  .hol-fix li+li{margin-top:2px;}
+  .hol-acts{display:flex;gap:10px;}
+  .hol-reset{justify-self:start;}
+  .hol-acts button{min-height:48px;font-size:1rem;font-weight:800;border-radius:var(--radius);padding:12px 16px;border:1px solid transparent;flex:1;}
+
   /* ---- done ---- */
   .sum{list-style:none;margin:22px 0 0;padding:0;max-width:680px;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;}
   .sum li{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 16px;border-bottom:1px solid var(--line);background:#fff;cursor:pointer;}
@@ -322,6 +344,37 @@
         <div id="ptState" class="sc-state hide" role="status"></div>
         <button id="ptChange" class="nl-btn link hide" type="button">Change my answer</button>
         <p id="ptMsg" class="slides-msg" role="status"></p>
+      </section>
+
+      <section class="sc-step" data-step="holiday" aria-labelledby="holTitle">
+        <p class="eyebrow">Your holiday note</p>
+        <h1 class="sc-h" id="holTitle" tabindex="-1">A holiday hello to your past clients.</h1>
+        <p class="setup" id="holSetup">Each past client gets this from you, with their own name where you see Jordan. Change any words you like.</p>
+        <div class="hol" id="holCard">
+          <div class="hol-top"><p class="hol-tag" id="holTag">What they get</p><button class="pt-more" id="holEditBtn" type="button">Edit the words</button></div>
+          <div class="mail" id="holMail">
+            <dl class="mail-head" id="holHead"></dl>
+            <div class="mail-body" id="holBody"></div>
+          </div>
+          <form class="hol-edit hide" id="holForm" novalidate>
+            <label>Subject<input id="holSubj" type="text" maxlength="80" autocomplete="off" spellcheck="true"></label>
+            <label>Your note<textarea id="holText" rows="12" spellcheck="true"></textarea></label>
+            <p class="hol-how"><code>[First name]</code> becomes each person's own name. Keep your own name on the last line. Sending your version counts as your yes.</p>
+            <button class="nl-btn link hol-reset hide" id="holReset" type="button">Put back the original words</button>
+            <div class="hol-fix hide" id="holFix" role="alert"><b id="holFixT">A few things to change first</b><ul id="holFixList"></ul></div>
+            <div class="hol-acts">
+              <button class="hold" id="holCancel" type="button">Close</button>
+              <button class="approve" id="holSave" type="submit">Save and send as me</button>
+            </div>
+          </form>
+        </div>
+        <div class="sc-decide" id="holDecide">
+          <button class="approve" id="holYes" type="button">Yes, send this as me</button>
+          <button class="hold" id="holNo" type="button">Not this year</button>
+        </div>
+        <div id="holState" class="sc-state hide" role="status"></div>
+        <button id="holChange" class="nl-btn link hide" type="button">Change my answer</button>
+        <p id="holMsg" class="slides-msg" role="status"></p>
       </section>
 
       <section class="sc-step" data-step="slides" aria-labelledby="slidesTitle">
@@ -649,7 +702,7 @@
   // The server's view of the issue: draw it, keeping what is open on the page (a note being typed, a proposal being weighed).
   function applyView(d, opts){
     opts = opts || {};
-    if(SC.steps.length) notesFromView(d);
+    if(SC.steps.length){ notesFromView(d); holFromView(d); }
     var keepTop = opts.stable && rowEls[opts.stable] ? rowEls[opts.stable].getBoundingClientRect().top : null;
     view = d;
     sections = d.preview ? [] : (d.sections || []).slice().sort(function(a, b){ return a.index - b.index; });
@@ -1274,7 +1327,7 @@
   var SC = { steps: [], at: 0, d: null, asst: "", first: "", answeredAt: {}, timer: 0 };
   var stepEls = {};
   Array.prototype.forEach.call(document.querySelectorAll(".sc-step"), function(n){ stepEls[n.getAttribute("data-step")] = n; });
-  var LABEL = { newsletter: "Newsletter", points: "Talking points", slides: "Instagram slides", workpost: "Monday post", done: "Done" };
+  var LABEL = { newsletter: "Newsletter", points: "Talking points", holiday: "Holiday note", slides: "Instagram slides", workpost: "Monday post", done: "Done" };
   var NUMW = ["no", "one", "two", "three", "four", "five", "six"];
   function initials(name){
     var w = String(name || "").trim().split(/\s+/).filter(Boolean);
@@ -1302,12 +1355,17 @@
       var n = SC.notes; if(!n) return "";
       return n.status === "approved" ? "yes" : n.status === "held" ? "no" : "";
     }
+    if(key === "holiday"){
+      var h = SC.hol; if(!h) return "";
+      return h.answer === "approved" ? "yes" : h.answer === "skipped" ? "no" : "";
+    }
     return "";
   }
   var wpState = null;
   function stateWord(key, a){
     if(key === "workpost") return a === "yes" ? "Approved" : a === "no" ? (wpState && wpState.state === "skipped" ? "Skipped" : "Not posting") : "";
     if(key === "points") return a === "yes" ? "Approved" : a === "no" ? "Skipped" : "";
+    if(key === "holiday") return a === "yes" ? "Approved" : a === "no" ? "Not this year" : "";
     return a === "yes" ? "Approved" : a === "no" ? "Held" : "";
   }
   function sayFor(key){
@@ -1319,6 +1377,7 @@
       return n > 1 ? hi + cap(NUMW[n] || String(n)) + " things this week, about a minute. Your newsletter first." : hi + "Just your newsletter this week. Give it a read.";
     }
     if(key === "points") return "These are what I'll talk about with your people this week. Say yes and the notes go out from you. Skip and I send them from me, like always.";
+    if(key === "holiday") return "New this week: a holiday hello to your past clients, from you. Change any words you like. Nothing goes out without your yes.";
     if(key === "slides") return "Your slides for the week. Nothing posts without your yes.";
     if(key === "workpost") return "Last week's numbers, ready for Instagram today. It only goes up if you approve it.";
     var open = SC.steps.filter(function(k){ return k !== "done" && !answerOf(k); }).length;
@@ -1329,12 +1388,12 @@
   // The cards after the newsletter that still wait on an answer, in one sentence for the newsletter's own bar.
   function laterText(){
     var names = SC.steps.filter(function(k){ return k !== "newsletter" && k !== "done" && !answerOf(k); }).map(function(k){
-      return k === "points" ? "talking points" : k === "slides" ? "Instagram slides" : "Monday post";
+      return k === "points" ? "talking points" : k === "holiday" ? "holiday note" : k === "slides" ? "Instagram slides" : "Monday post";
     });
     if(!names.length) return "";
     var list = names.length === 1 ? names[0] : names.slice(0, -1).join(", ") + " and " + names[names.length - 1];
     if(names.length > 1) return "Your " + list + " come next, each with its own yes.";
-    return names[0] === "Monday post" ? "Your Monday post comes next, with its own yes." : "Your " + list + " come next, with their own yes.";
+    return names[0] === "Monday post" || names[0] === "holiday note" ? "Your " + names[0] + " comes next, with its own yes." : "Your " + list + " come next, with their own yes.";
   }
   function paintRail(){
     var nav = el("scSteps"), had = document.activeElement && document.activeElement.parentNode === nav ? Array.prototype.indexOf.call(nav.children, document.activeElement) : -1;
@@ -1384,7 +1443,7 @@
     paintRail();
     var from = SC.at;
     if(SC.steps[from] !== key || SC.steps.length < 2) return;
-    var said = key === "newsletter" ? document.querySelector(".result") : key === "slides" ? slidesStatus : key === "workpost" ? wpStatus : el("ptState");
+    var said = key === "newsletter" ? document.querySelector(".result") : key === "slides" ? slidesStatus : key === "workpost" ? wpStatus : key === "holiday" ? el("holState") : el("ptState");
     if(said && said.scrollIntoView){ try { said.scrollIntoView({ block: "center", behavior: reduceMotion ? "auto" : "smooth" }); } catch(e){} }
     if(SC.timer) clearTimeout(SC.timer);
     var stay = function(){ if(SC.timer){ clearTimeout(SC.timer); SC.timer = 0; } };
@@ -1408,10 +1467,12 @@
       var a = answerOf(key), li = mk("li"), t = mk("div", "t");
       var title = key === "newsletter" ? (view && view.subject_line) || "This week's issue"
         : key === "points" ? (SC.notes ? SC.notes.notes.map(function(x){ return x.subject; }).join(" · ") : "This week's notes")
+        : key === "holiday" ? (SC.hol ? SC.hol.subject : "Your holiday note")
         : key === "slides" ? "This week's slides" : "Last week's numbers";
       // an approved Instagram card says what its own status line says (it may be on hold with the newsletter, or not switched on)
       var igSaid = key === "slides" ? slidesStatus.textContent : key === "workpost" ? wpStatus.textContent : "";
-      var then = a === "yes" ? (key === "points" ? "Goes out as you." : key === "newsletter" ? "Goes out Tuesday." : igSaid.replace(/^(Slides approved|Approved)( \(you approved it by text\))?\.\s*/, "") || "Approved.")
+      var then = key === "holiday" ? (a === "yes" ? "Goes out as you, " + holDates() + "." : a === "no" ? "Not going out this year." : "Won't go out without your yes.")
+        : a === "yes" ? (key === "points" ? "Goes out as you." : key === "newsletter" ? "Goes out Tuesday." : igSaid.replace(/^(Slides approved|Approved)( \(you approved it by text\))?\.\s*/, "") || "Approved.")
         : a === "no" ? (key === "points" ? cap(asstName()) + " sends them, like always." : key === "newsletter" ? "Not going out this week." : "Not posting this week.")
         : key === "newsletter" ? "Goes out Tuesday on its own." : key === "points" ? cap(asstName()) + " sends them, like always." : "Won't post without your yes.";
       t.appendChild(mk("b", null, title)); t.appendChild(mk("span", null, LABEL[key] + ". " + then)); li.appendChild(t);
@@ -1512,6 +1573,129 @@
   el("ptYes").addEventListener("click", function(){ pointsAnswer("notes_approve"); });
   el("ptNo").addEventListener("click", function(){ pointsAnswer("notes_hold"); });
 
+  // ---- OPE-MXNPPY0I: the holiday note ----
+  // holiday from the server: {round_key, opens_on, closes_on, answer: approved|skipped|null, text_id, hash, subject, body, own_words,
+  //   first_name_tag, owner_first_name}. The body is in the agent's own terms: [First name] where each person's name goes, their own name at the end.
+  function holDates(){
+    var h = SC.hol; if(!h) return "";
+    var a = String(h.opens_on || "").split("-"), b = String(h.closes_on || "").split("-");
+    if(a.length < 3 || b.length < 3) return "this week";
+    var m1 = MONTHS[+a[1] - 1], m2 = MONTHS[+b[1] - 1];
+    // kept on one line: "December 21 to 23" never breaks before its last day
+    return m1 + "\u00a0" + (+a[2]) + (m1 === m2 ? "\u00a0to\u00a0" + (+b[2]) : " to " + m2 + "\u00a0" + (+b[2]));
+  }
+  function holBodyInto(text, into){
+    var tag = (SC.hol && SC.hol.first_name_tag) || "[First name]";
+    into.textContent = "";
+    String(text || "").split(/\n{2,}/).forEach(function(par){
+      var p = mk("p"), parts = par.split(tag);
+      parts.forEach(function(seg, j){
+        seg.split("\n").forEach(function(line, k){ if(k) p.appendChild(document.createElement("br")); p.appendChild(document.createTextNode(line)); });
+        if(j < parts.length - 1) p.appendChild(mk("span", "nm", "Jordan"));
+      });
+      into.appendChild(p);
+    });
+  }
+  function holGrow(){ var t = el("holText"); t.style.height = "auto"; t.style.height = Math.max(260, t.scrollHeight + 2) + "px"; }
+  function paintHoliday(){
+    var h = SC.hol; if(!h) return;
+    var editing = SC.holEditing === true;
+    var dl = el("holHead"); dl.textContent = "";
+    dl.appendChild(mk("dt", null, "From")); dl.appendChild(mk("dd", null, h.owner_first_name || "You"));
+    dl.appendChild(mk("dt", null, "To")); var to = mk("dd"); to.appendChild(mk("span", "nm", "Jordan")); to.appendChild(document.createTextNode(" and each of your past clients")); dl.appendChild(to);
+    dl.appendChild(mk("dt", null, "Subject")); dl.appendChild(mk("dd", "subj", h.subject));
+    holBodyInto(h.body, el("holBody"));
+    var tag = el("holTag"); tag.textContent = h.own_words ? "Your words" : "What they get"; tag.classList.toggle("mine", !!h.own_words);
+    el("holMail").classList.toggle("hide", editing);
+    el("holForm").classList.toggle("hide", !editing);
+    el("holEditBtn").classList.toggle("hide", editing);
+    el("holSetup").textContent = "Each past client gets this from you, " + holDates() + ", with their own name where you see Jordan. Word for word, once each. Change any words you like.";
+    var a = answerOf("holiday"), decide = !editing && (!a || SC.holChanging === true);
+    el("holDecide").classList.toggle("hide", !decide);
+    var st = el("holState");
+    st.className = "sc-state " + (a === "yes" ? "yes" : "no") + (decide || editing || !a ? " hide" : "");
+    st.textContent = a === "yes" ? (h.own_words ? "Your words go out as you, " : "This goes out as you, ") + holDates() + "." : a === "no" ? "No holiday note this year. Nothing goes out." : "";
+    el("holChange").classList.toggle("hide", decide || editing || !a);
+  }
+  // every answer the server sends back carries the card as it stands now (never while the agent is typing)
+  function holFromView(d){
+    if(!SC.hol || !d || d.preview || SC.holEditing) return;
+    if(d.holiday && d.holiday.text_id){ SC.hol = d.holiday; paintHoliday(); }
+  }
+  // problems with the words (a list), or one sentence when the save itself failed, shown beside the buttons that sent it
+  function holShowFix(lines, title){
+    var ul = el("holFixList"); ul.textContent = "";
+    (lines || []).forEach(function(l){ ul.appendChild(mk("li", null, l)); });
+    el("holFixT").textContent = title || "A few things to change first";
+    el("holFix").classList.toggle("hide", !(lines && lines.length) && !title);
+  }
+  // what the agent has typed stays until the page closes: Close keeps it, Edit reopens it, and only "Put back" starts over
+  function holDirty(){ return !!SC.holDraft && (SC.holDraft.subject !== SC.hol.subject || SC.holDraft.body !== SC.hol.body); }
+  function holKeep(){ SC.holDraft = { subject: el("holSubj").value, body: el("holText").value }; el("holReset").classList.toggle("hide", !holDirty()); }
+  function holEdit(on){
+    if(!on && SC.holEditing) holKeep();
+    SC.holEditing = on; el("holMsg").textContent = ""; holShowFix(null);
+    if(on){
+      var w = holDirty() ? SC.holDraft : SC.hol;
+      el("holSubj").value = w.subject; el("holText").value = w.body; el("holReset").classList.toggle("hide", !holDirty());
+    }
+    paintHoliday();
+    if(on){ holGrow(); el("holSubj").focus({ preventScroll: true }); try { el("holCard").scrollIntoView({ block: "start", behavior: reduceMotion ? "auto" : "smooth" }); } catch(e){} }
+    else el("holEditBtn").focus({ preventScroll: true });
+  }
+  // after an answer the button that was tapped is gone: put focus on what replaced it
+  function holFocusAfter(){ var c = el("holChange"); if(!c.classList.contains("hide")) c.focus({ preventScroll: true }); else el("holTitle").focus({ preventScroll: true }); }
+  function holErr(res){
+    var d = res.d || {};
+    if(res.status === 410) return "This link has expired.";
+    if(d.error === "stale") return "The note changed since this page loaded. This is the newest version; take another look before you answer.";
+    if(d.error === "no_card" || d.error === "not_found") return "The holiday note can't be answered any more.";
+    if(d.error === "client_timeout" || d.error === "network") return "Couldn't reach the server. Please try again.";
+    return "Couldn't save that. Please try again.";
+  }
+  function holAnswer(body, busyBtn, busyText, done){
+    var btns = ["holYes", "holNo", "holSave", "holCancel"].map(el), label = busyBtn.textContent;
+    btns.forEach(function(b){ b.disabled = true; }); busyBtn.textContent = busyText; el("holMsg").textContent = "";
+    api(body, 30000).then(function(res){
+      var d = res.d || {};
+      btns.forEach(function(b){ b.disabled = false; }); busyBtn.textContent = label;
+      if(d.ok){ if(d.holiday) SC.hol = d.holiday; done(d); return; }
+      if(d.error === "checks_failed"){ holShowFix(d.problems); el("holFix").scrollIntoView({ block: "center", behavior: reduceMotion ? "auto" : "smooth" }); return; }
+      if(SC.holEditing){
+        // keep the agent's typing; the newest card is taken in behind it, so a retry answers the words now stored
+        if(d.holiday) SC.hol = d.holiday;
+        holShowFix(null, holErr(res)); return;
+      }
+      if(d.holiday){ SC.hol = d.holiday; paintHoliday(); }
+      el("holMsg").textContent = holErr(res);
+    });
+  }
+  el("holEditBtn").addEventListener("click", function(){ holEdit(true); });
+  el("holCancel").addEventListener("click", function(){ holEdit(false); });
+  el("holText").addEventListener("input", function(){ holGrow(); holKeep(); });
+  el("holSubj").addEventListener("input", holKeep);
+  // a fix list goes once the agent starts changing the words it was about
+  ["holText", "holSubj"].forEach(function(id){ el(id).addEventListener("input", function(){ if(!el("holFix").classList.contains("hide")) holShowFix(null); }); });
+  el("holReset").addEventListener("click", function(){
+    SC.holDraft = null; el("holSubj").value = SC.hol.subject; el("holText").value = SC.hol.body; holGrow(); holShowFix(null);
+    el("holReset").classList.add("hide"); el("holText").focus({ preventScroll: true });
+  });
+  el("holChange").addEventListener("click", function(){ SC.holChanging = true; paintHoliday(); el("holYes").focus({ preventScroll: true }); });
+  el("holYes").addEventListener("click", function(){
+    var h = SC.hol; if(!h) return;
+    holAnswer({ action: "holiday_send", text_id: h.text_id, hash: h.hash }, this, "Saving…", function(){ SC.holChanging = false; paintHoliday(); holFocusAfter(); answered("holiday"); });
+  });
+  el("holNo").addEventListener("click", function(){
+    var h = SC.hol; if(!h) return;
+    holAnswer({ action: "holiday_skip", round_key: h.round_key }, this, "Saving…", function(){ SC.holChanging = false; paintHoliday(); holFocusAfter(); answered("holiday"); });
+  });
+  el("holForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    var h = SC.hol; if(!h) return;
+    holAnswer({ action: "holiday_own_words", round_key: h.round_key, subject: el("holSubj").value, body: el("holText").value }, el("holSave"), "Checking…",
+      function(){ SC.holEditing = false; SC.holChanging = false; SC.holDraft = null; el("holReset").classList.add("hide"); holShowFix(null); paintHoliday(); holFocusAfter(); answered("holiday"); });
+  });
+
   // Which cards there are, from the first answer. Run once, after the blocks above have drawn themselves.
   function build(d){
     SC.d = d;
@@ -1525,6 +1709,7 @@
     var wk = weekLabel(d.week_start_date).replace(/^Issue for the week/, "Week"); if(wk) el("scWeek").textContent = wk;
     var steps = ["newsletter"];
     if(!d.preview && d.agent_notes && Array.isArray(d.agent_notes.notes) && d.agent_notes.notes.length){ SC.notes = d.agent_notes; steps.push("points"); paintPoints(); }
+    if(!d.preview && d.holiday && d.holiday.text_id){ SC.hol = d.holiday; steps.push("holiday"); paintHoliday(); }
     if(!slidesEl.classList.contains("hide")) steps.push("slides");
     if(!wpEl.classList.contains("hide")){
       steps.push("workpost");
@@ -1540,7 +1725,9 @@
       el("scAsst").textContent = preview.agent_name; document.querySelector(".sc-kicker").textContent = "First issue for";
       ini = initials(preview.agent_name) || "\u2713"; el("scAv").textContent = ini; el("scAvM").textContent = ini;
     }
-    go(0, { quiet: true });
+    // OPE-MXNPPY0I: the older page's holiday notice links straight to this card
+    var startAt = location.hash === "#holiday" ? steps.indexOf("holiday") : -1;
+    go(startAt > 0 ? startAt : 0, { quiet: true });
     paintBar();
   }
   el("scBack").addEventListener("click", function(){ go(SC.at - 1); });
@@ -1557,7 +1744,7 @@
   var sx = null, sy = 0;
   document.querySelector(".sc-content").addEventListener("touchstart", function(e){
     var t = e.target;
-    if(e.touches.length !== 1 || (t.closest && t.closest(".track, .nav, .dots, .wp-pair, .draft, textarea"))){ sx = null; return; }
+    if(e.touches.length !== 1 || (t.closest && t.closest(".track, .nav, .dots, .wp-pair, .draft, textarea, input"))){ sx = null; return; }
     sx = e.touches[0].clientX; sy = e.touches[0].clientY;
   }, { passive: true });
   document.querySelector(".sc-content").addEventListener("touchend", function(e){

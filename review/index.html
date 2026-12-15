@@ -107,6 +107,7 @@
   .bar-info p{margin:0;font-size:.875rem;line-height:1.4;color:var(--muted);}
   .bar-count{font-weight:700;}
   .bar-msg.err{color:var(--red);text-wrap:pretty;}
+  .bar-msg.key{color:var(--ink);font-weight:600;}
   .bar.away{transform:none;pointer-events:auto;}
   .bar button,.slides-action button,.wp-actions button,.sc-decide button{min-height:48px;font-size:1rem;font-weight:800;border-radius:var(--radius);padding:12px 16px;border:1px solid transparent;flex:1;transition:background .15s ease,border-color .15s ease,opacity .15s ease;}
   .approve{background:var(--navy);color:#fff;border-color:var(--navy) !important;}
@@ -120,6 +121,7 @@
   .result.held .icon,.result.revised .icon{background:#F1F3F8;color:var(--muted);}
   .result h2{grid-column:2;font-family:var(--font-head);font-size:1.1rem;line-height:1.3;color:var(--navy);margin:5px 0 3px;}
   .result p{grid-column:2;font-size:.94rem;color:var(--muted);margin:0;line-height:1.5;text-wrap:pretty;}
+  .result .nl-btn{grid-column:2;justify-self:start;margin-top:12px;padding:0 16px;}
   @keyframes scrise{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
 
   /* FEA-MWTKOVXP: the rows laid over the gaps in the email (unchanged in what they do) */
@@ -468,7 +470,7 @@
   var view = null, quote = null, sections = [];
   var ctx = null, rowRO = null, rowEls = {}, ui = {}, barError = "";
   var NOTE = note.textContent;
-  var HINT = "Read it through like the newsletter. Tap Looks good under a part if you like it, or Change this to have it rewritten or to type your own words. You can approve the whole issue at any time.";
+  var HINT = "Read it through, and under each part tap Looks good or Change this. Once every part looks good, the newsletter is approved. You can also approve it all at once below.";
   function whenText(when, who){
     if(when === "now") return who + "'s assistant texts them their sign-off link in the next few minutes.";
     if(when === "monday_8am") return who + "'s assistant texts them their sign-off link Monday at 8am.";
@@ -493,15 +495,16 @@
     stage.innerHTML = '<div class="draft"><div class="loading"></div></div>';
     stage.querySelector(".loading").textContent = text;
   }
-  function result(kind, title, body){
+  function result(kind, title, body, goTo){
     var old = document.querySelector(".result"); // the same answer with a fresher count changes its words in place, without drawing the box again
-    if(old && old.className === "result " + kind && old.querySelector("h2").textContent === title){ old.querySelector("p").textContent = body; return; }
+    if(old && old.className === "result " + kind && old.querySelector("h2").textContent === title){ old.querySelector("p").textContent = body; var was = old.querySelector(".nl-btn"); if(was) was.remove(); return; }
     var box = document.createElement("div");
     box.className = "result " + kind;
     var icon = document.createElement("div"); icon.className = "icon"; icon.textContent = kind === "approved" ? "✓" : "⏸";
     var h = document.createElement("h2"); h.textContent = title;
     var p = document.createElement("p"); p.textContent = body;
     box.appendChild(icon); box.appendChild(h); box.appendChild(p);
+    if(goTo) box.appendChild(btn(goTo.label, "", goTo.fn));
     if(old) old.remove();
     stage.parentNode.insertBefore(box, note);
   }
@@ -914,18 +917,46 @@
     renderRow(k); schedule(false); paintBar();
   }
   function done(k, res, opts){
-    var u = uiOf(k); u.saving = false; u.err = ""; u.reload = false;
-    if(res.d.view) applyView(res.d.view, opts || { stable: k });
+    var u = uiOf(k), v = res.d.view; u.saving = false; u.err = ""; u.reload = false;
+    // two taps can answer out of order: one that set out before the approval must not take the approval off the page, so ask again instead
+    var older = v && view && view.signed_off && !v.signed_off && !v.held && !v.revision_in_progress;
+    if(v && !older) applyView(v, opts || { stable: k });
     else reload().catch(function(){});
     renderRow(k); paintBar();
   }
+  // The last "Looks good" is the sign-off: the server approves the issue in the same tap and says so (approved_now). The page never claims it on its own.
+  function tickable(){ return sections.filter(function(s){ return drawn(skey(s.index)); }); }
+  function unticked(){ return tickable().filter(function(s){ return !s.signed_off; }); }
+  function waitingNew(){ return sections.filter(function(s){ return s.pending; }).length; }
+  // another part has a change under way (words being typed, a rewrite running), so liking this one does not answer them all
+  function openElse(k){ return Object.keys(ui).some(function(x){ return x !== k && x !== "q" && (ui[x].mode === "editing" || ui[x].mode === "busy"); }); }
+  // a tap on this part is the one that approves the newsletter
+  function finishes(k){
+    var left = unticked();
+    return canEdit() && !view.signed_off && !view.held && !waitingNew() && left.length === 1 && skey(left[0].index) === k && !openElse(k);
+  }
+  function quoteWaits(){ return !!(quote && quote.state === "pending" && quote.can_decide); }
+  function sayApproved(){
+    var q = quoteWaits();
+    result("approved", "Approved", "Every part looks good, so it goes out Tuesday." + (q ? " The quote still needs its own yes." : ""), q ? { label: "Go to the quote", fn: function(){
+      var row = rowEls.q; if(!row) return;
+      row.scrollIntoView({ block: "center", behavior: reduceMotion ? "auto" : "smooth" });
+      var first = row.querySelector("button"); if(first){ try { first.focus({ preventScroll: true }); } catch(e){ first.focus(); } }
+    } } : null);
+    refreshSlides();
+    answered("newsletter", { stay: q, wait: 2600 }); // the quote still has a question on this card, so stay with it
+  }
   function tick(k){
     var s = secOf(+k.slice(1)), u = uiOf(k); if(!s || u.saving) return;
-    u.saving = true; u.err = ""; renderRow(k);
-    api({ action: "section_ok", section_index: s.index, section_hash: s.hash }, 30000).then(function(res){
+    finishing = finishes(k);
+    u.saving = true; u.err = ""; renderRow(k); if(finishing) paintBar();
+    var body = { action: "section_ok", section_index: s.index, section_hash: s.hash }; if(openElse(k)) body.parts_open = true;
+    api(body, 30000).then(function(res){
+      finishing = false;
       if(!res.d.ok){ failed(k, res, null); return; }
       done(k, res);
-      var all = sections.filter(function(x){ return drawn(skey(x.index)); });
+      if(res.d.approved_now){ sayApproved(); return; }
+      var all = tickable();
       if(view.signed_off && all.length && all.every(function(x){ return x.signed_off; })) answered("newsletter");
     });
   }
@@ -935,8 +966,9 @@
     u.saving = true; u.err = ""; renderRow(k);
     var body = { action: action, proposal_id: s.pending.id };
     if(action === "section_accept" && u.confirmId != null && String(u.confirmId) === String(s.pending.id)) body.confirm_findings = true;
+    if(action === "section_discard" && openElse(k)) body.parts_open = true;
     api(body, 30000).then(function(res){
-      if(res.d.ok){ u.confirmId = null; done(k, res); }
+      if(res.d.ok){ u.confirmId = null; done(k, res); if(res.d.approved_now) sayApproved(); }
       else if(res.d.error === "needs_confirm"){
         // the writer's version has a finding: show it and ask again
         u.saving = false; u.err = ""; u.confirmId = s.pending.id;
@@ -948,8 +980,14 @@
   function quoteDo(action){
     var u = uiOf("q"); if(u.saving) return;
     u.saving = true; u.err = ""; renderRow("q");
+    var lastAsk = !!view.signed_off && quoteWaits(); // the newsletter is approved and this was the one question left on the card
     api({ action: action, quote_text: quote ? quote.text : "" }, 30000).then(function(res){
-      if(res.d.ok){ u.changed = false; done("q", res); } else failed("q", res, null);
+      if(!res.d.ok){ failed("q", res, null); return; }
+      u.changed = false; done("q", res);
+      if(lastAsk && view.signed_off && quote && quote.state !== "pending"){
+        result("approved", "Approved", quote.state === "approved" ? "It goes out Tuesday, with your quote in it." : "It goes out Tuesday, without the quote.");
+        answered("newsletter");
+      }
     });
   }
   // Rewrite from a note, or take the owner's own words. The rewrite takes about 20 seconds, so say so and keep the section in view.
@@ -974,6 +1012,7 @@
   }
 
   // ---- the bar: Approve & send, Hold this week, and a quiet count ----
+  var finishing = false; // the last "Looks good" is on its way to the server
   function busyAny(){ return Object.keys(ui).some(function(k){ return ui[k].mode === "busy"; }); }
   // Where the send is, from the server's own count (the same one a hold is judged by): sending, finished, or neither of them.
   function sending(){ return !!view && !view.preview && view.send_state === "sending"; }
@@ -997,7 +1036,7 @@
     if(nlStuck()){ pill.textContent = d.revision_in_progress ? "New version coming" : "Not ready"; pill.className = "pill"; if(SC.steps.length) paintRail(); return; }
     paintSetup(d); paintNote(d);
     var busy = busyAny();
-    approve.disabled = busy; hold.disabled = busy;
+    approve.disabled = busy || finishing; hold.disabled = busy || finishing;
     approve.textContent = SC.steps.length > 1 ? "✓ Approve the newsletter" : "✓ Approve everything"; hold.textContent = sending() ? "Stop the rest" : "Hold this week";
     hold.classList.toggle("hide", sentAll() || stopped()); // nothing left to stop
     if(d.signed_off){
@@ -1010,29 +1049,34 @@
     } else {
       pill.textContent = "Waiting on your sign-off"; pill.className = "pill";
     }
-    var count = "";
+    if(finishing) approve.textContent = "Approving\u2026";
+    var count = "", left = unticked();
     if(canEdit() && sections.length && !d.signed_off){ // an approved issue has nothing left to check off
-      var tk = sections.filter(function(s){ return drawn(skey(s.index)); });
-      var n = tk.filter(function(s){ return s.signed_off; }).length;
+      var tk = tickable(), n = tk.length - left.length;
       if(tk.length) count = n + " of " + tk.length + (tk.length === 1 ? " section" : " sections") + " checked";
     }
-    var msgs = [];
+    var msgs = [], key = false; // key: this line decides what the next tap does, so it stands alone and reads darker
     if(barError) msgs.push(barError);
     else if(busy) msgs.push("Waiting for the rewrite to finish.");
     else if(!d.signed_off){
       // Approve everything also approves a quote that can still be decided; only a quote that can't be decided is left out
       if(quote && quote.state === "pending" && !quote.can_decide) msgs.push("Approving now sends it without your quote.");
-      var np = sections.filter(function(s){ return s.pending; }).length;
+      var np = waitingNew();
+      // say it before the tap: the last Looks good is the approval. Every part liked and still not approved (it did not land): say what is left to do.
+      if(canEdit() && !d.held && !np && tickable().length){
+        if(!left.length){ msgs.push("Every part looks good. Tap Approve to finish."); key = true; }
+        else if(left.length === 1 && !openElse(skey(left[0].index))) { msgs.push("The last Looks good approves the newsletter."); key = true; }
+      }
       if(np) msgs.push(np === 1 ? "A new version is waiting and won't be used unless you tap Use this." : np + " new versions are waiting and won't be used unless you tap Use this.");
-    }
-    if(!barError && !busy && !preview){
+    } else if(quoteWaits()) msgs.push("The quote is not in it yet.");
+    if(!barError && !busy && !preview && !key){
       // the Instagram slides and Monday post are their own decisions, with their own buttons
       var later = SC.steps.length && window.innerWidth >= 600 ? laterText() : ""; // on a phone the assistant's line above already says it
       if(later) msgs.push(later);
     }
     var cEl = el("barCount"), mEl = el("barMsg");
     cEl.textContent = count; cEl.classList.toggle("hide", !count);
-    mEl.textContent = msgs.join(" "); mEl.classList.toggle("hide", !msgs.length); mEl.classList.toggle("err", !!barError);
+    mEl.textContent = msgs.join(" "); mEl.classList.toggle("hide", !msgs.length); mEl.classList.toggle("err", !!barError); mEl.classList.toggle("key", key);
     el("barInfo").classList.toggle("hide", !count && !msgs.length);
     fitPad();
     if(SC.steps.length) paintRail();
@@ -1488,21 +1532,29 @@
     cur.classList.add("active");
     paintRail();
     if(!(opts && opts.quiet)){
+      SC.settled = Date.now() + 1000;
       window.scrollTo(0, 0);
       var h = cur.querySelector("h1"); if(h){ try { h.focus({ preventScroll: true }); } catch(e){ h.focus(); } }
     }
     if(SC.steps[i] === "newsletter") schedule(true); // the email measures itself again now that it is on screen
     if(SC.steps[i] === "slides" && slideCount) track.scrollTo({ left: current * step(), behavior: "auto" });
   }
+  // Every card keeps its yes in the same place, so a tap meant for the last card can land on this one. A card that just arrived takes no answer for a second.
+  document.querySelector(".sc-stage").addEventListener("click", function(e){
+    if(Date.now() >= (SC.settled || 0) || !e.target.closest || !e.target.closest(".approve, .hold, .skip")) return;
+    e.preventDefault(); e.stopPropagation();
+  }, true);
   // After an answer: say it on the card, then move on to the next card still open (or the summary). Luke, 2026-12-15: "when I approve something, it
   // should move on to the next item." A scroll or a stray touch does not stop it; only tapping another control on the card, or typing, does.
-  function answered(key){
+  function answered(key, opts){
+    opts = opts || {};
     paintRail();
     var from = SC.at;
     if(SC.steps[from] !== key || SC.steps.length < 2) return;
     var said = key === "newsletter" ? document.querySelector(".result") : key === "slides" ? slidesStatus : key === "workpost" ? wpStatus : key === "holiday" ? el("holState") : el("ptState");
     if(said && said.scrollIntoView){ try { said.scrollIntoView({ block: "center", behavior: reduceMotion ? "auto" : "smooth" }); } catch(e){} }
     if(SC.timer) clearTimeout(SC.timer);
+    if(opts.stay){ SC.timer = 0; return; }
     var card = stepEls[key];
     var stay = function(e){
       var c = e.target && e.target.closest ? e.target.closest(e.type === "click" ? "button,a[href],input,textarea,select" : "input,textarea,select") : null;
@@ -1518,7 +1570,7 @@
       var nextOpen = -1;
       for(var i = from + 1; i < SC.steps.length; i++){ if(SC.steps[i] === "done" || !answerOf(SC.steps[i])){ nextOpen = i; break; } }
       if(nextOpen > 0) go(nextOpen);
-    }, 1600);
+    }, opts.wait || 1600);
   }
   function paintDone(){
     var open = SC.steps.filter(waits).length;

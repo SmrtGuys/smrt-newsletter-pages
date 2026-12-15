@@ -918,7 +918,10 @@
     var s = secOf(+k.slice(1)), u = uiOf(k); if(!s || u.saving) return;
     u.saving = true; u.err = ""; renderRow(k);
     api({ action: "section_ok", section_index: s.index, section_hash: s.hash }, 30000).then(function(res){
-      if(res.d.ok) done(k, res); else failed(k, res, null);
+      if(!res.d.ok){ failed(k, res, null); return; }
+      done(k, res);
+      var all = sections.filter(function(x){ return drawn(skey(x.index)); });
+      if(view.signed_off && all.length && all.every(function(x){ return x.signed_off; })) answered("newsletter");
     });
   }
   function row_refresh(k){ if(rowEls[k]) rowEls[k]._sig = ""; renderRow(k); reveal(k); paintBar(); }
@@ -984,8 +987,8 @@
     approve.textContent = SC.steps.length > 1 ? "✓ Approve the newsletter" : "✓ Approve everything"; hold.textContent = "Hold this week";
     if(d.signed_off){
       pill.textContent = d.can_edit === false ? "Approved. On its way" : "Approved. Sends Tuesday"; pill.className = "pill ok";
-      var to = nextWaiting();
-      approve.textContent = to > 0 ? "Next: " + LABEL[SC.steps[to]] + " →" : "✓ Approved"; approve.disabled = busy || to < 0;
+      var to = nextStop();
+      approve.textContent = to < 0 ? "✓ Approved" : SC.steps[to] === "done" ? "See your summary →" : "Next: " + LABEL[SC.steps[to]] + " →"; approve.disabled = busy || to < 0;
     } else if(d.held){
       pill.textContent = "Held. Not sending this week"; pill.className = "pill";
       hold.disabled = true; approve.textContent = "✓ Send it after all";
@@ -1351,7 +1354,8 @@
   function cap(s){ return s.charAt(0).toUpperCase() + s.slice(1); }
   // Each card's answer, from the server's own word for it: "yes", "no" or "" (not answered yet).
   function nlStuck(){ return !!view && !preview && (view.revision_in_progress || !view.html); }
-  function nextWaiting(){ for(var i = 1; i < SC.steps.length; i++){ if(waits(SC.steps[i])) return i; } return -1; }
+  // the next card still open, else the summary; -1 when the newsletter is the only card
+  function nextStop(){ for(var i = 1; i < SC.steps.length; i++){ if(waits(SC.steps[i])) return i; } return SC.steps.indexOf("done"); }
   function waits(k){ return k !== "done" && !answerOf(k) && !(k === "newsletter" && nlStuck()); }
   function answerOf(key){
     if(key === "newsletter"){
@@ -1407,9 +1411,15 @@
       var wa = answerOf("workpost");
       return wa === "yes" ? "You approved this one. Nothing to do here." : wa === "no" ? (wpState && (wpState.state === "too_late" || wpState.state === "skipped") ? "Nothing to do here. A new one comes next Monday." : "This one can't go up right now.") : "Last week's numbers, ready for Instagram today. It only goes up if you approve it.";
     }
-    var open = SC.steps.filter(waits).length;
-    if(!open) return "Thanks" + (SC.first ? ", " + SC.first : "") + ". You're set for the week.";
-    return "Thanks. Here's what happens with anything you leave open.";
+    return recap();
+  }
+  // "Newsletter approved. Holiday note approved. Instagram slides still open."
+  function recap(){
+    var said = { "Approved": "approved", "Held": "on hold", "Skipped": "skipped", "Not posting": "not posting", "Not this year": "skipped this year" };
+    return SC.steps.filter(function(k){ return k !== "done"; }).map(function(k){
+      var a = answerOf(k);
+      return LABEL[k] + " " + (a ? said[stateWord(k, a)] : waits(k) ? "still open" : view && view.revision_in_progress ? "being rewritten" : "didn't load") + ".";
+    }).join(" ");
   }
   function thing(k){ return k === "points" ? "talking points" : k === "holiday" ? "holiday note" : k === "slides" ? "Instagram slides" : k === "workpost" ? "Monday post" : "newsletter"; }
   // The cards after the newsletter that still wait on an answer, in one sentence for the newsletter's own bar.
@@ -1463,7 +1473,8 @@
     if(SC.steps[i] === "newsletter") schedule(true); // the email measures itself again now that it is on screen
     if(SC.steps[i] === "slides" && slideCount) track.scrollTo({ left: current * step(), behavior: "auto" });
   }
-  // After an answer: say it on the card, then move on to the next card still open (or the summary), unless the person has moved already.
+  // After an answer: say it on the card, then move on to the next card still open (or the summary). Luke, 2026-12-15: "when I approve something, it
+  // should move on to the next item." A scroll or a stray touch does not stop it; only tapping another control on the card, or typing, does.
   function answered(key){
     paintRail();
     var from = SC.at;
@@ -1471,10 +1482,17 @@
     var said = key === "newsletter" ? document.querySelector(".result") : key === "slides" ? slidesStatus : key === "workpost" ? wpStatus : key === "holiday" ? el("holState") : el("ptState");
     if(said && said.scrollIntoView){ try { said.scrollIntoView({ block: "center", behavior: reduceMotion ? "auto" : "smooth" }); } catch(e){} }
     if(SC.timer) clearTimeout(SC.timer);
-    var stay = function(){ if(SC.timer){ clearTimeout(SC.timer); SC.timer = 0; } };
-    setTimeout(function(){ ["pointerdown", "keydown", "focusin"].forEach(function(ev){ stepEls[key].addEventListener(ev, stay, { once: true }); }); }, 0);
+    var card = stepEls[key];
+    var stay = function(e){
+      var c = e.target && e.target.closest ? e.target.closest(e.type === "click" ? "button,a[href],input,textarea,select" : "input,textarea,select") : null;
+      if(!c || c.disabled) return;
+      if(SC.timer){ clearTimeout(SC.timer); SC.timer = 0; }
+      unhook();
+    };
+    var unhook = function(){ ["click", "input", "focusin"].forEach(function(ev){ card.removeEventListener(ev, stay); }); };
+    setTimeout(function(){ ["click", "input", "focusin"].forEach(function(ev){ card.addEventListener(ev, stay); }); }, 0);
     SC.timer = setTimeout(function(){
-      SC.timer = 0;
+      SC.timer = 0; unhook();
       if(SC.at !== from) return;
       var nextOpen = -1;
       for(var i = from + 1; i < SC.steps.length; i++){ if(SC.steps[i] === "done" || !answerOf(SC.steps[i])){ nextOpen = i; break; } }
@@ -1820,7 +1838,7 @@
       return;
     }
     barError = "";
-    if(view && view.signed_off){ var to = nextWaiting(); if(to > 0) go(to); return; }
+    if(view && view.signed_off){ var to = nextStop(); if(to > 0) go(to); return; }
     b.textContent = "Approving…"; b.disabled = true; el("holdBtn").disabled = true;
     var withQuote = !!(quote && quote.state === "pending" && quote.can_decide);
     var fail = function(res){

@@ -225,6 +225,7 @@
   .hol-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px 10px 18px;border-bottom:1px solid var(--line);background:#FAFBFD;}
   .hol-tag{margin:0;font-size:.78rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);}
   .hol-tag.mine{color:var(--green);}
+  .hol-tag.unsaved{color:var(--warn);}
   .hol-edit{padding:16px 18px 18px;display:grid;gap:14px;}
   .hol-edit label{display:grid;gap:6px;font-size:.86rem;font-weight:700;color:var(--ink);}
   .hol-edit input,.hol-edit textarea{width:100%;border:1px solid var(--line-strong);border-radius:var(--radius);background:#fff;color:#1d2433;padding:10px 12px;font:inherit;font-size:1rem;line-height:1.6;font-weight:400;}
@@ -1605,7 +1606,11 @@
     dl.appendChild(mk("dt", null, "To")); var to = mk("dd"); to.appendChild(mk("span", "nm", "Jordan")); to.appendChild(document.createTextNode(" and each of your past clients")); dl.appendChild(to);
     dl.appendChild(mk("dt", null, "Subject")); dl.appendChild(mk("dd", "subj", h.subject));
     holBodyInto(h.body, el("holBody"));
-    var tag = el("holTag"); tag.textContent = h.own_words ? "Your words" : "What they get"; tag.classList.toggle("mine", !!h.own_words);
+    // changes typed and closed without saving: say so, and offer them back, so a yes below is never mistaken for a yes to them
+    var dirty = !editing && holDirty();
+    var tag = el("holTag"); tag.textContent = editing ? "Editing" : dirty ? "Your changes aren't saved" : h.own_words ? "Your words" : "What they get";
+    tag.classList.toggle("mine", !dirty && !!h.own_words); tag.classList.toggle("unsaved", dirty);
+    el("holEditBtn").textContent = dirty ? "Back to my changes" : "Edit the words";
     el("holMail").classList.toggle("hide", editing);
     el("holForm").classList.toggle("hide", !editing);
     el("holEditBtn").classList.toggle("hide", editing);

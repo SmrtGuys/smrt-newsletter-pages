@@ -5,278 +5,437 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<title>Sign off this week's newsletter</title>
-<meta name="theme-color" content="#faf9f8">
+<title>Your Monday sign-off</title>
+<meta name="theme-color" content="#F5F7FB">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
+  /* FEA-MXNIOF88: the Monday sign-off as one card at a time, in the homework page's look (sites/cocreation). This is THE sign-off page for
+     every agent since 2026-12-15; /review/next/ only forwards here. The one-long-page version before it is in this repo's history (a9ed8d8). */
   :root{
-    --bg:#faf9f8; --ink:#1e2a3a; --navy:#073b70; --red:#7a2a1a;
-    --muted:#6b778c; --border:#e8e5e0; --white:#fff; --green:#1a6b4a;
+    --navy:#16294B; --navy-2:#203A67; --red:#9E1C24; --red-soft:#F7E9EA; --paper:#F5F7FB; --ink:#172033; --muted:#5B6578;
+    --line:#D9DEE9; --line-strong:#BAC3D4; --green:#123E2B; --green-2:#2E9E6B; --green-soft:#E9F7F0; --warn:#8A5A08; --warn-soft:#FFF7DF;
+    --shadow:0 18px 60px rgba(22,41,75,.16); --radius:8px;
+    --font-head:"Space Grotesk",system-ui,sans-serif; --font-body:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;
+    /* the names the sign-off's own blocks use */
+    --bg:var(--paper); --border:var(--line); --white:#fff;
   }
   *{box-sizing:border-box;}
-  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;}
-  body{font-family:'Inter',-apple-system,'Segoe UI',Arial,sans-serif;padding-bottom:120px;}
-  .wrap{max-width:680px;margin:0 auto;padding:22px 18px 8px;}
-  .eyebrow{font-size:10px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--navy);margin:0 0 10px;}
-  .banner{
-    background:var(--white);border:1px solid var(--border);border-radius:14px;
-    padding:18px 20px;margin:0 0 18px;
-  }
-  .banner h1{font-size:19px;font-weight:700;line-height:1.3;margin:0 0 6px;letter-spacing:-.01em;}
-  .banner .meta{font-size:13px;color:var(--muted);font-weight:500;}
-  .pill{
-    display:inline-block;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
-    padding:4px 10px;border-radius:999px;margin-top:12px;
-    background:#fff7ed;color:var(--red);border:1px solid #f3d9c9;
-  }
-  .pill.ok{background:#eaf4ee;color:var(--green);border-color:#c9e3d3;}
-  .draft{
-    background:var(--white);border:1px solid var(--border);border-radius:14px;
-    padding:0;min-height:120px;overflow:hidden;
-  }
+  html{background:var(--paper);overflow-anchor:none;}
+  body{margin:0;min-height:100vh;font-family:var(--font-body);color:var(--ink);background:var(--paper);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+  button,select,textarea{font:inherit;}
+  button{cursor:pointer;}
+  .hide{display:none !important;}
+
+  /* ---- the frame: a navy rail beside one card ---- */
+  .sc-shell{display:flex;justify-content:center;padding:28px 28px 40px;}
+  .sc-frame{width:min(1120px,100%);min-height:min(760px,calc(100vh - 68px));display:grid;grid-template-columns:310px minmax(0,1fr);background:#fff;border:1px solid rgba(22,41,75,.12);border-radius:var(--radius);box-shadow:var(--shadow);overflow:clip;}
+  .sc-rail{background:var(--navy);color:#fff;padding:28px 24px;display:flex;flex-direction:column;gap:26px;}
+  .sc-rail-in{position:sticky;top:28px;display:flex;flex-direction:column;gap:26px;min-height:calc(min(760px,100vh - 68px) - 56px);}
+  .sc-logo{display:flex;align-items:center;gap:12px;font-family:var(--font-head);font-weight:700;font-size:1.15rem;}
+  .sc-logo i{width:34px;height:34px;border-radius:6px;background:#fff;color:var(--navy);display:grid;place-items:center;font-style:normal;font-size:.7rem;font-weight:800;letter-spacing:.02em;line-height:.9;text-align:center;}
+  .sc-who{border:1px solid rgba(255,255,255,.18);border-radius:var(--radius);padding:16px;background:rgba(255,255,255,.06);}
+  .sc-who-row{display:flex;align-items:center;gap:12px;margin-bottom:12px;}
+  .sc-av{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--red);color:#fff;font-family:var(--font-head);font-weight:700;position:relative;flex:none;}
+  .sc-av::after{content:"";position:absolute;inset:-5px;border:1px solid rgba(158,28,36,.55);border-radius:inherit;opacity:0;animation:scpulse 2.8s ease-out 3;}
+  @keyframes scpulse{0%{opacity:.7;transform:scale(.92);}70%,100%{opacity:0;transform:scale(1.3);}}
+  .sc-kicker{color:rgba(255,255,255,.66);font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;}
+  .sc-who-name{font-family:var(--font-head);font-weight:700;font-size:1.05rem;}
+  .sc-who p{margin:0;color:rgba(255,255,255,.8);font-size:.94rem;min-height:4.4em;}
+  .sc-steps{display:grid;gap:8px;margin-top:auto;}
+  .sc-pill{display:grid;grid-template-columns:26px 1fr auto;align-items:center;gap:10px;border:0;background:transparent;color:rgba(255,255,255,.66);padding:9px 8px;border-radius:var(--radius);text-align:left;width:100%;}
+  .sc-pill .n{font-variant-numeric:tabular-nums;width:26px;height:26px;display:grid;place-items:center;border-radius:50%;border:1px solid rgba(255,255,255,.24);font-size:.78rem;font-weight:700;}
+  .sc-pill .l{font-size:.88rem;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .sc-pill .s{font-size:.72rem;font-weight:700;color:rgba(255,255,255,.72);}
+  .sc-pill:hover{background:rgba(255,255,255,.06);}
+  .sc-pill.active{color:#fff;background:rgba(255,255,255,.12);}
+  .sc-pill.active .n{background:var(--red);border-color:var(--red);color:#fff;}
+  .sc-pill.yes .n{background:var(--green-2);border-color:var(--green-2);color:#fff;}
+  .sc-pill.no .n{background:rgba(255,255,255,.18);border-color:transparent;color:#fff;}
+  .sc-pill:focus-visible{outline:3px solid rgba(255,255,255,.45);outline-offset:2px;}
+  .sc-foot{color:rgba(255,255,255,.6);font-size:.83rem;}
+
+  .sc-content{min-width:0;padding:32px clamp(22px,4vw,52px) 28px;display:flex;flex-direction:column;}
+  .sc-top{display:flex;align-items:center;gap:16px;margin-bottom:26px;}
+  .sc-mlogo{display:none;}
+  .sc-progress{height:7px;background:#E6EAF2;border-radius:999px;overflow:hidden;flex:1;}
+  .sc-progress i{display:block;height:100%;width:0;background:var(--red);border-radius:inherit;transition:width 240ms ease;}
+  .sc-week{border:1px solid var(--line);border-radius:999px;padding:7px 12px;color:var(--muted);font-size:.84rem;white-space:nowrap;font-variant-numeric:tabular-nums;}
+  .sc-say-m{display:none;}
+  .sc-stage{flex:1;}
+  .sc-step{display:none;}
+  .sc-step.active{display:block;}
+  /* only a move between cards slides in; the first card is drawn at rest */
+  .sc-stage.moving .sc-step.active{animation:scin 240ms ease both;}
+  .sc-stage.moving .sc-step.back.active{animation-name:scback;}
+  @keyframes scin{from{opacity:0;transform:translateX(18px);}to{opacity:1;transform:none;}}
+  @keyframes scback{from{opacity:0;transform:translateX(-18px);}to{opacity:1;transform:none;}}
+  .eyebrow{margin:0 0 7px;color:var(--red);font-size:.78rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;}
+  h1.sc-h{margin:0;color:var(--navy);font-family:var(--font-head);font-size:clamp(1.8rem,4.4vw,2.85rem);line-height:1.04;font-weight:700;letter-spacing:-.01em;text-wrap:balance;}
+  .setup{margin:12px 0 0;color:var(--muted);font-size:1.04rem;max-width:620px;text-wrap:pretty;}
+  .sc-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:28px;max-width:680px;padding-bottom:env(safe-area-inset-bottom);}
+  .sc-nav .c{color:var(--muted);font-weight:700;font-size:.9rem;font-variant-numeric:tabular-nums;}
+  .sc-btn{min-height:44px;border-radius:var(--radius);border:1px solid var(--line);background:#fff;color:var(--ink);display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 16px;font-weight:800;}
+  .sc-btn:hover{border-color:var(--line-strong);}
+  .sc-btn.primary{background:var(--navy);color:#fff;border-color:var(--navy);}
+  .sc-btn.primary:hover{background:var(--navy-2);}
+  .sc-btn[hidden]{visibility:hidden;display:inline-flex;}
+  .sc-btn:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid rgba(22,41,75,.35);outline-offset:2px;}
+  .sum li:focus-visible{outline:3px solid rgba(22,41,75,.35);outline-offset:-3px;}
+
+  /* ---- the newsletter card ---- */
+  .banner{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:18px 0 0;max-width:680px;}
+  .banner h2{flex-basis:100%;margin:0 0 4px;font-family:var(--font-head);color:var(--ink);font-size:1.15rem;line-height:1.3;font-weight:600;overflow-wrap:anywhere;}
+  .banner .meta{display:none;}
+  .pill{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;font-size:.84rem;font-weight:700;background:var(--warn-soft);color:var(--warn);border:1px solid #F1DFAE;}
+  .pill::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor;opacity:.75;flex:none;}
+  .pill.ok{background:var(--green-soft);color:var(--green);border-color:rgba(46,158,107,.35);}
+  .pill.ok::before{background:var(--green-2);opacity:1;}
+  .pill.jump{display:none !important;}
+  .hint{flex-basis:100%;margin:6px 0 0;font-size:.9rem;line-height:1.5;color:var(--muted);max-width:620px;}
+  #stage{margin-top:20px;max-width:680px;}
+  .draft{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:0;min-height:120px;overflow:hidden;position:relative;}
   .draft iframe{display:block;width:100%;border:0;background:#fff;}
-  .note{font-size:13px;color:var(--muted);text-align:center;margin:14px 0 0;line-height:1.5;}
-  .loading{color:var(--muted);text-align:center;padding:52px 0;font-size:14px;}
-  /* sticky action bar */
-  .bar{
-    position:fixed;left:0;right:0;bottom:0;z-index:20;
-    background:rgba(250,249,248,.86);backdrop-filter:saturate(160%) blur(12px);
-    -webkit-backdrop-filter:saturate(160%) blur(12px);
-    border-top:1px solid var(--border);
-  }
-  .bar-inner{max-width:680px;margin:0 auto;padding:12px 18px calc(12px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;}
+  .note{font-size:.88rem;color:var(--muted);margin:12px 0 0;line-height:1.5;max-width:680px;}
+  .loading{color:var(--muted);text-align:center;padding:52px 0;font-size:.95rem;}
+  /* the newsletter's two buttons stay in reach while the email is read */
+  .bar{position:sticky;bottom:0;z-index:20;margin:16px 0 0;max-width:680px;padding:12px 0 calc(12px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line);box-shadow:0 -14px 18px -14px rgba(22,41,75,.16);}
+  .bar-inner{display:flex;flex-direction:column;gap:8px;}
   .bar-btns{display:flex;gap:10px;}
   .bar-info{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline;}
-  .bar-info p{margin:0;font-size:12px;line-height:1.4;color:var(--muted);}
-  .bar-count{font-weight:600;}
+  .bar-info p{margin:0;font-size:.875rem;line-height:1.4;color:var(--muted);}
+  .bar-count{font-weight:700;}
   .bar-msg.err{color:var(--red);}
-  button{
-    font-family:inherit;font-size:15px;font-weight:600;border-radius:12px;cursor:pointer;
-    padding:14px 16px;border:1px solid transparent;flex:1;
-    transition:transform .15s ease, box-shadow .15s ease, background .15s ease, opacity .15s ease;
-  }
-  .approve{background:var(--navy);color:#fff;box-shadow:0 1px 2px rgba(7,59,112,.25);}
-  .approve:hover{box-shadow:0 6px 18px rgba(7,59,112,.28);}
-  .revise{background:var(--white);color:var(--ink);border-color:var(--border);flex:0 0 auto;padding-left:20px;padding-right:20px;}
-  .revise:hover{border-color:#cdc8c0;}
-  .hold{background:var(--white);color:var(--red);border-color:#f3d9c9;flex:0 0 auto;padding-left:16px;padding-right:16px;}
-  .hold:hover{border-color:#e9c3ad;background:#fffaf7;}
-  button:active{transform:translateY(1px) scale(.99);}
-  button:disabled{opacity:.55;cursor:default;transform:none;box-shadow:none;}
-  /* revision sheet */
-  .sheet{
-    background:var(--white);border:1px solid var(--border);border-radius:14px;
-    padding:18px;margin:18px 0 4px;
-  }
-  .sheet h2{font-size:14px;font-weight:700;margin:0 0 4px;}
-  .sheet p{font-size:13px;color:var(--muted);margin:0 0 12px;line-height:1.5;}
-  textarea{
-    width:100%;min-height:120px;resize:vertical;font-family:inherit;font-size:15px;line-height:1.5;
-    color:var(--ink);background:#fcfbfa;border:1px solid var(--border);border-radius:10px;padding:12px 14px;
-  }
-  textarea:focus{outline:none;border-color:var(--navy);background:#fff;}
-  .sheet-actions{display:flex;gap:10px;margin-top:12px;}
-  .send-rev{background:var(--red);color:#fff;flex:1;}
-  .cancel{background:transparent;color:var(--muted);border-color:var(--border);flex:0 0 auto;}
-  /* result */
-  .result{
-    text-align:center;padding:40px 24px;background:var(--white);
-    border:1px solid var(--border);border-radius:14px;margin-top:18px;
-    animation:rise .28s ease both;
-  }
-  .result .icon{width:46px;height:46px;border-radius:50%;margin:0 auto 14px;display:flex;align-items:center;justify-content:center;font-size:24px;}
-  .result.approved .icon{background:#eaf4ee;color:var(--green);}
-  .result.revised .icon{background:#fdeee6;color:var(--red);}
-  .result.held .icon{background:#fdeee6;color:var(--red);}
-  .result h2{font-size:18px;font-weight:700;margin:0 0 6px;}
-  .result p{font-size:14px;color:var(--muted);margin:0;line-height:1.55;}
-  /* FEA-MWTKOVXP: sign-off rows laid over the gaps in the email, at full size. */
-  html{overflow-anchor:none;}
-  .draft{position:relative;}
+  .bar.away{transform:none;pointer-events:auto;}
+  .bar button,.slides-action button,.wp-actions button,.sc-decide button{min-height:48px;font-size:1rem;font-weight:800;border-radius:var(--radius);padding:12px 16px;border:1px solid transparent;flex:1;transition:background .15s ease,border-color .15s ease,opacity .15s ease;}
+  .approve{background:var(--navy);color:#fff;border-color:var(--navy) !important;}
+  .approve:hover{background:var(--navy-2);}
+  .hold,.skip{background:#fff;color:var(--ink);border-color:var(--line) !important;flex:0 0 auto !important;padding-left:18px !important;padding-right:18px !important;}
+  .hold:hover,.skip:hover{border-color:var(--line-strong) !important;}
+  button:disabled{opacity:.55;cursor:default;}
+  .result{display:flex;gap:14px;align-items:flex-start;padding:16px 18px;background:#fff;border:1px solid var(--line);border-radius:var(--radius);margin-top:16px;max-width:680px;animation:scrise .28s ease both;}
+  .result .icon{width:36px;height:36px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:1.05rem;font-weight:800;}
+  .result.approved .icon{background:var(--green-soft);color:var(--green);}
+  .result.held .icon,.result.revised .icon{background:#F1F3F8;color:var(--muted);}
+  .result h2{font-family:var(--font-head);font-size:1.1rem;color:var(--navy);margin:2px 0 2px;}
+  .result p{font-size:.94rem;color:var(--muted);margin:0;line-height:1.5;}
+  @keyframes scrise{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
+
+  /* FEA-MWTKOVXP: the rows laid over the gaps in the email (unchanged in what they do) */
   .nl-rows{position:absolute;left:0;top:0;right:0;bottom:0;pointer-events:none;z-index:2;}
-  .nl-row{position:absolute;pointer-events:auto;background:#f7f5f2;border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:8px 12px;font-size:14px;line-height:1.45;color:var(--ink);}
-  .nl-row.quote{background:#f2f6fa;border-left:3px solid var(--navy);padding:12px 14px;}
+  .nl-row{position:absolute;pointer-events:auto;background:#F8F9FC;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:8px 12px;font-size:.9rem;line-height:1.45;color:var(--ink);}
+  .nl-row.quote{background:#F2F5FA;border-left:3px solid var(--navy);padding:12px 14px;}
   .nl-line{display:flex;gap:8px;align-items:center;}
-  .nl-btn{flex:none;min-height:44px;padding:0 10px;font-size:14px;font-weight:600;border-radius:10px;background:var(--white);color:var(--ink);border:1px solid #d9d5ce;}
-  .nl-btn:hover{border-color:#bdb8af;}
+  .nl-btn{flex:none;min-height:44px;padding:0 12px;font-size:.9rem;font-weight:700;border-radius:var(--radius);background:#fff;color:var(--ink);border:1px solid var(--line);}
+  .nl-btn:hover{border-color:var(--line-strong);}
   .nl-btn.primary{background:var(--navy);border-color:var(--navy);color:#fff;}
   .nl-btn.grow{flex:1;}
-  .nl-btn.link{background:none;border-color:transparent;color:var(--navy);font-size:13px;padding:0 2px;text-decoration:underline;text-underline-offset:2px;}
-  .nl-checked{flex:1;font-size:14px;font-weight:600;color:var(--green);}
-  .nl-lab{display:block;font-size:13px;font-weight:600;color:var(--ink);}
-  .nl-ta{display:block;width:100%;min-height:84px;margin-top:6px;font-size:16px;line-height:1.5;resize:vertical;background:#fff;}
+  .nl-btn.link{background:none;border-color:transparent;color:var(--navy);font-size:.84rem;padding:0 2px;text-decoration:underline;text-underline-offset:2px;}
+  .nl-checked{flex:1;font-size:.9rem;font-weight:700;color:var(--green);}
+  .nl-lab{display:block;font-size:.84rem;font-weight:700;color:var(--ink);}
+  textarea,.nl-ta{display:block;width:100%;min-height:84px;margin-top:6px;font-size:16px;line-height:1.5;resize:vertical;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:var(--radius);padding:10px 12px;}
+  textarea:focus{outline:none;border-color:var(--navy);box-shadow:0 0 0 3px rgba(22,41,75,.13);}
   .nl-row .nl-line{margin-top:8px;}
-  .nl-busy{margin:4px 0 0;font-size:14px;font-weight:600;color:var(--ink);}
-  .nl-prog{height:3px;margin:10px 0 6px;background:#e3e0da;border-radius:2px;overflow:hidden;}
+  .nl-busy{margin:4px 0 0;font-size:.9rem;font-weight:700;color:var(--ink);}
+  .nl-prog{height:3px;margin:10px 0 6px;background:#E6EAF2;border-radius:2px;overflow:hidden;}
   .nl-prog i{display:block;height:100%;width:35%;background:var(--navy);border-radius:2px;animation:nlslide 1.9s ease-in-out infinite;}
   @keyframes nlslide{0%{margin-left:-35%;}100%{margin-left:100%;}}
-  .nl-new{margin:2px 0 4px;font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--navy);}
-  .nl-sub{margin:0 0 4px;font-size:13px;color:var(--muted);overflow-wrap:anywhere;}
-  .nl-prop{background:#fff;border:1px solid var(--border);border-left:3px solid var(--navy);border-radius:8px;padding:10px 12px;margin:6px 0 2px;font-size:15px;}
+  .nl-new{margin:2px 0 4px;font-size:.66rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--red);}
+  .nl-sub{margin:0 0 4px;font-size:.84rem;color:var(--muted);overflow-wrap:anywhere;}
+  .nl-prop{background:#fff;border:1px solid var(--line);border-left:3px solid var(--navy);border-radius:var(--radius);padding:10px 12px;margin:6px 0 2px;font-size:.95rem;}
   .nl-prop p{margin:0 0 8px;} .nl-prop p:last-child{margin:0;}
-  .nl-prop h4{margin:0 0 6px;font-size:15px;}
-  .nl-qhead{margin:0 0 2px;font-size:14px;font-weight:700;}
-  .nl-qtext{margin:6px 0 2px;font-size:15px;font-weight:600;color:var(--muted);overflow-wrap:anywhere;}
+  .nl-prop h4{margin:0 0 6px;font-size:.95rem;}
+  .nl-qhead{margin:0 0 2px;font-size:.9rem;font-weight:800;}
+  .nl-qtext{margin:6px 0 2px;font-size:.95rem;font-weight:600;color:var(--muted);overflow-wrap:anywhere;}
   .nl-qacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
   .nl-qacts .full{flex:1 1 100%;} .nl-qacts .half{flex:1 1 0;}
-  .nl-muted{flex:1;font-size:13px;color:var(--muted);}
-  .nl-find{margin:6px 0 2px;padding:8px 10px;background:#fff7ed;border:1px solid #f3d9c9;border-radius:8px;}
-  .nl-findh{margin:0 0 2px;font-size:13px;font-weight:700;color:var(--red);}
-  .nl-findi{margin:0 0 2px;font-size:13px;color:var(--ink);overflow-wrap:anywhere;}
-  .nl-err{margin:8px 0 0;font-size:13px;color:var(--red);}
+  .nl-muted{flex:1;font-size:.84rem;color:var(--muted);}
+  .nl-find{margin:6px 0 2px;padding:8px 10px;background:var(--warn-soft);border:1px solid #F1DFAE;border-radius:var(--radius);}
+  .nl-findh{margin:0 0 2px;font-size:.84rem;font-weight:800;color:var(--warn);}
+  .nl-findi{margin:0 0 2px;font-size:.84rem;color:var(--ink);overflow-wrap:anywhere;}
+  .nl-err{margin:8px 0 0;font-size:.84rem;color:var(--red);}
   .nl-err .nl-btn{display:inline-block;min-height:44px;vertical-align:middle;}
-  .hint{flex-basis:100%;margin:12px 0 0;font-size:13px;line-height:1.5;color:var(--muted);}
   @media(prefers-reduced-motion:reduce){ .nl-prog i{width:100%;opacity:.3;} }
-  /* FEA-MVZP96SV: the week's Instagram slides, with their own approval. Shown exactly as they post: no crop, no filter, no overlay. */
-  .slides{margin:26px 0 0;}
-  .slides h2{font-size:19px;font-weight:700;line-height:1.3;margin:0 0 4px;letter-spacing:-.01em;}
-  .slides .sub{font-size:13px;color:var(--muted);margin:0 0 14px;line-height:1.5;}
-  .carousel{position:relative;max-width:440px;margin:0 auto;}
-  .carousel:focus-visible{outline:2px solid var(--navy);outline-offset:4px;}
-  .track{
-    display:flex;gap:12px;overflow-x:auto;overscroll-behavior-x:contain;
-    scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;
-  }
+
+  /* ---- Instagram: the week's slides and the Monday post (unchanged in what they do) ---- */
+  .slides,.workpost{margin:0;max-width:680px;}
+  #slides .carousel,#slides .dots,#slides .count,#slides .fullsize{margin-left:auto;margin-right:auto;}
+  .carousel{position:relative;max-width:440px;margin:22px 0 0;}
+  .carousel:focus-visible{outline:3px solid rgba(22,41,75,.35);outline-offset:4px;}
+  .track{display:flex;gap:12px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
   .track::-webkit-scrollbar{display:none;}
   .slide{flex:0 0 100%;margin:0;scroll-snap-align:center;scroll-snap-stop:always;}
-  .slide img{display:block;width:100%;height:auto;aspect-ratio:4/5;background:#ece9e4;border:1px solid var(--border);}
-  .nav{
-    display:none;position:absolute;top:50%;width:40px;height:40px;margin-top:-20px;padding:0;flex:none;
-    border-radius:50%;border:1px solid var(--border);background:var(--white);color:var(--ink);font-size:20px;line-height:1;
-    box-shadow:0 2px 8px rgba(30,42,58,.12);
-  }
+  .slide img{display:block;width:100%;height:auto;aspect-ratio:4/5;background:#ECEFF5;border:1px solid var(--line);border-radius:6px;}
+  .nav{display:none;position:absolute;top:50%;width:40px;height:40px;margin-top:-20px;padding:0;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--ink);font-size:20px;line-height:1;box-shadow:0 2px 8px rgba(22,41,75,.14);}
   .nav.prev{left:-56px;} .nav.next{right:-56px;}
   .nav:disabled{opacity:.3;box-shadow:none;}
-  @media (hover:hover) and (pointer:fine) and (min-width:600px){ .nav{display:block;} }
-  .dots{display:flex;justify-content:center;gap:0;margin:8px 0 0;}
-  .dot{
-    flex:none;width:28px;height:28px;padding:0;border:0;border-radius:50%;background:transparent;position:relative;
-  }
-  .dot::before{
-    content:"";position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;
-    background:#c9c4bb;transition:background .15s ease, transform .15s ease;
-  }
-  .dot[aria-current="true"]::before{background:var(--navy);transform:scale(1.35);}
-  .count{font-size:12px;font-weight:600;color:var(--muted);text-align:center;margin:2px 0 0;letter-spacing:.04em;}
-  .fullsize{display:block;text-align:center;font-size:13px;margin:8px 0 0;color:var(--navy);}
-  .caption-card{
-    background:var(--white);border:1px solid var(--border);border-radius:14px;padding:14px 16px;margin:16px auto 0;max-width:440px;
-  }
-  .caption-card h3{font-size:10px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--navy);margin:0 0 8px;}
-  .caption-card p{font-size:14px;line-height:1.55;margin:0;white-space:pre-wrap;overflow-wrap:anywhere;}
-  .slides-action{max-width:440px;margin:16px auto 0;}
-  .slides-action button{width:100%;flex:none;}
-  .slides-status{
-    font-size:14px;line-height:1.55;margin:0;padding:16px 18px;border-radius:14px;text-align:center;
-    background:#eaf4ee;color:var(--green);border:1px solid #c9e3d3;font-weight:600;
-  }
-  .slides-status.warn{background:#fff7ed;color:var(--red);border-color:#f3d9c9;}
-  .posts-at{font-size:14px;color:var(--ink);text-align:center;margin:0 0 12px;line-height:1.5;}
-  .slides-msg{font-size:13px;color:var(--muted);text-align:center;margin:10px 0 0;line-height:1.5;min-height:1em;}
-  /* FEA-MWTGYZXR: Monday's Instagram post (last week's numbers), with its own two buttons. Both slides side by side, exactly as they post. */
-  .workpost{margin:26px 0 0;}
-  .workpost h2{font-size:19px;font-weight:700;line-height:1.3;margin:0 0 4px;letter-spacing:-.01em;}
-  .workpost .sub{font-size:13px;color:var(--muted);margin:0 0 14px;line-height:1.5;}
-  .wp-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:440px;margin:0 auto;}
+  @media (hover:hover) and (pointer:fine) and (min-width:900px){ .nav{display:block;} }
+  .dots{display:flex;justify-content:flex-start;gap:0;margin:8px 0 0;max-width:440px;justify-content:center;}
+  .dot{flex:none;width:36px;height:44px;padding:0;border:0;border-radius:50%;background:transparent;position:relative;}
+  .dot::before{content:"";position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:var(--line-strong);transition:background .15s ease,transform .15s ease;}
+  .dot[aria-current="true"]::before{background:var(--red);transform:scale(1.35);}
+  .count{font-size:.8rem;font-weight:700;color:var(--muted);text-align:center;margin:2px 0 0;letter-spacing:.01em;max-width:440px;font-variant-numeric:tabular-nums;}
+  .fullsize{display:block;text-align:center;font-size:.84rem;margin:8px 0 0;color:var(--navy);font-weight:700;max-width:440px;}
+  .caption-card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;margin:16px 0 0;max-width:680px;}
+  .caption-card h3{font-size:.75rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 6px;}
+  .caption-card p{font-size:.93rem;line-height:1.55;margin:0;white-space:pre-wrap;overflow-wrap:anywhere;color:#2b3345;}
+  .slides-action{max-width:680px;margin:20px 0 0;}
+  .slides-action,.sc-decide{position:sticky;bottom:0;z-index:20;background:#fff;padding:12px 0 calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);box-shadow:0 -14px 18px -14px rgba(22,41,75,.16);}
+  .slides-action .posts-at{margin-bottom:10px;}
+  .slides-action > button{width:100%;}
+  .slides-status{display:inline-flex;align-items:center;gap:8px;font-size:.92rem;line-height:1.5;margin:0;padding:10px 14px;border-radius:var(--radius);background:var(--green-soft);color:var(--green);border:1px solid rgba(46,158,107,.35);font-weight:700;}
+  .slides-status.warn{background:var(--warn-soft);color:var(--warn);border-color:#F1DFAE;}
+  .posts-at{font-size:.94rem;color:var(--muted);margin:0 0 12px;line-height:1.5;}
+  .slides-msg{font-size:.875rem;color:var(--muted);margin:10px 0 0;line-height:1.5;min-height:1em;}
+  .wp-pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:520px;margin:22px 0 0;}
   .wp-pair figure{margin:0;}
-  .wp-pair img{display:block;width:100%;height:auto;aspect-ratio:4/5;background:#ece9e4;border:1px solid var(--border);}
+  .wp-pair img{display:block;width:100%;height:auto;aspect-ratio:4/5;background:#ECEFF5;border:1px solid var(--line);border-radius:6px;}
   .wp-pair a{display:block;}
-  .wp-actions{display:flex;gap:10px;max-width:440px;margin:0 auto;}
-  .wp-actions button{flex:1;}
-  .wp-actions .skip{background:var(--white);color:var(--ink);border-color:var(--border);}
-  a.pill.jump{text-decoration:none;}
-  #statuspill{margin-right:6px;}
-  .bar{transition:transform .2s ease;}
-  .bar.away{transform:translateY(110%);pointer-events:none;}
-  @media (max-width:420px){ .wrap{padding-left:16px;padding-right:16px;} }
-  /* OPE-MXNPPY0I: the holiday note is answered on the one-card page; this page points to it */
-  .holnote{display:flex;align-items:center;gap:14px;background:var(--white);border:1px solid var(--border);border-left:4px solid var(--red);border-radius:14px;padding:14px 16px;margin:0 0 18px;}
-  .holnote-t{flex:1;min-width:0;}
-  .holnote-t b{display:block;font-size:15px;line-height:1.35;color:var(--ink);}
-  .holnote-t span{display:block;margin-top:2px;font-size:13px;line-height:1.45;color:var(--muted);}
-  .holnote a{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;background:var(--navy);color:#fff;font-size:14px;font-weight:700;text-decoration:none;}
-  @media (max-width:420px){ .holnote{flex-direction:column;align-items:stretch;} .holnote a{justify-content:center;} }
-  .hide{display:none !important;}
-  @keyframes rise{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
-  @media(prefers-reduced-motion:reduce){
-    *{transition:none !important;animation:none !important;}
+  .wp-actions{display:flex;gap:10px;max-width:680px;}
+
+  /* ---- talking points: one card, the week's notes, the exact email a tap away ---- */
+  .points{margin-top:22px;max-width:680px;display:grid;gap:12px;}
+  .pt{border:1px solid var(--line);border-radius:var(--radius);background:#fff;overflow:hidden;}
+  .pt-head{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:12px;align-items:start;padding:16px 18px;}
+  .pt-n{width:30px;height:30px;border-radius:50%;background:var(--red-soft);color:var(--red);display:grid;place-items:center;font-family:var(--font-head);font-weight:700;font-size:.9rem;}
+  .pt-t b{display:block;font-family:var(--font-head);color:var(--navy);font-size:1.08rem;line-height:1.25;text-wrap:balance;overflow-wrap:anywhere;}
+  .pt-t span{display:block;margin-top:4px;color:var(--muted);font-size:.93rem;line-height:1.45;max-width:58ch;}
+  .pt-more{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;min-height:44px;font-size:.8rem;font-weight:700;color:var(--navy);white-space:nowrap;}
+  .pt-more:hover{border-color:var(--line-strong);}
+  .mail{border-top:1px solid var(--line);background:#fff;display:none;}
+  .pt.open .mail{display:block;}
+  .mail-head{display:grid;grid-template-columns:64px minmax(0,1fr);gap:6px 10px;margin:0;padding:14px 18px;border-bottom:1px solid var(--line);background:#FAFBFD;font-size:.9rem;}
+  .mail-head dt{color:var(--muted);font-weight:600;} .mail-head dd{margin:0;min-width:0;overflow-wrap:anywhere;}
+  .mail-head .subj{font-weight:700;color:var(--ink);}
+  .mail-body{padding:18px 20px 8px;font-size:1rem;line-height:1.6;color:#1d2433;}
+  .mail-body p{margin:0 0 14px;max-width:62ch;overflow-wrap:anywhere;}
+  .nm{border-bottom:1.5px dotted var(--red);}
+  .sc-decide{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:20px;max-width:680px;}
+  .sc-decide.hide{display:none;}
+  .sc-fine{flex-basis:100%;margin:2px 0 0;color:var(--muted);font-size:.86rem;max-width:620px;}
+  .sc-state{display:inline-flex;margin-right:10px;align-items:center;gap:8px;margin-top:16px;padding:7px 12px;border-radius:999px;font-size:.86rem;font-weight:700;width:fit-content;}
+  .sc-state::before{content:"";width:8px;height:8px;border-radius:50%;flex:none;}
+  .sc-state.yes{background:var(--green-soft);color:var(--green);border:1px solid rgba(46,158,107,.35);} .sc-state.yes::before{background:var(--green-2);}
+  .sc-state.no{background:#F1F3F8;color:var(--muted);border:1px solid var(--line);} .sc-state.no::before{background:var(--line-strong);}
+
+  /* ---- OPE-MXNPPY0I: the holiday note. The email as each past client reads it, words editable in place ---- */
+  .hol{margin-top:22px;max-width:680px;border:1px solid var(--line);border-radius:var(--radius);background:#fff;overflow:hidden;}
+  .hol .mail{display:block;border-top:0;}
+  .hol-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px 10px 18px;border-bottom:1px solid var(--line);background:#FAFBFD;}
+  .hol-tag{margin:0;font-size:.78rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);}
+  .hol-tag.mine{color:var(--green);}
+  .hol-tag.unsaved{color:var(--warn);}
+  .hol-edit{padding:16px 18px 18px;display:grid;gap:14px;}
+  .hol-edit label{display:grid;gap:6px;font-size:.86rem;font-weight:700;color:var(--ink);}
+  .hol-edit input,.hol-edit textarea{width:100%;border:1px solid var(--line-strong);border-radius:var(--radius);background:#fff;color:#1d2433;padding:10px 12px;font:inherit;font-size:1rem;line-height:1.6;font-weight:400;}
+  .hol-edit input{font-weight:700;}
+  .hol-edit textarea{min-height:260px;resize:none;overflow:hidden;}
+  .hol-edit input:focus,.hol-edit textarea:focus{outline:3px solid rgba(22,41,75,.25);outline-offset:0;border-color:var(--navy);}
+  .hol-how{margin:-4px 0 0;font-size:.86rem;color:var(--muted);line-height:1.5;}
+  .hol-how code{font:inherit;font-weight:700;color:var(--red);background:var(--red-soft);border-radius:4px;padding:0 4px;}
+  .hol-fix{margin:0;padding:10px 12px;background:var(--warn-soft);border:1px solid #F1DFAE;border-radius:var(--radius);}
+  .hol-fix b{display:block;font-size:.9rem;color:var(--warn);margin:0 0 4px;}
+  .hol-fix ul{margin:0;padding:0 0 0 18px;font-size:.9rem;line-height:1.5;color:var(--ink);}
+  .hol-fix li+li{margin-top:2px;}
+  .hol-acts{display:flex;gap:10px;}
+  .hol-reset{justify-self:start;}
+  .hol-acts button{min-height:48px;font-size:1rem;font-weight:800;border-radius:var(--radius);padding:12px 16px;border:1px solid transparent;flex:1;}
+
+  /* ---- done ---- */
+  .sum{list-style:none;margin:22px 0 0;padding:0;max-width:680px;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;}
+  .sum li{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 16px;border-bottom:1px solid var(--line);background:#fff;cursor:pointer;}
+  .sum li:last-child{border-bottom:0;}
+  .sum li:hover{background:#FAFBFD;}
+  .sum .t{min-width:0;}
+  .sum .t span{display:block;} .sum .t b{display:block;color:var(--navy);font-family:var(--font-head);font-size:1rem;overflow-wrap:anywhere;} .sum .t span{color:var(--muted);font-size:.88rem;}
+  .badge{flex:none;padding:4px 10px;border-radius:999px;font-size:.78rem;font-weight:800;white-space:nowrap;}
+  .badge.yes{background:var(--green-soft);color:var(--green);} .badge.no{background:#F1F3F8;color:var(--muted);} .badge.open{background:var(--warn-soft);color:var(--warn);}
+
+  @media (max-width:899px){
+    .sc-shell{display:block;padding:0;}
+    .sc-frame{display:block;min-height:100vh;border:0;border-radius:0;box-shadow:none;}
+    .sc-rail{display:none;}
+    .sc-content{padding:18px 16px 26px;}
+    .sc-mlogo{display:flex;align-items:center;gap:9px;color:var(--navy);font-family:var(--font-head);font-weight:700;}
+    .sc-mlogo i{width:28px;height:28px;border-radius:6px;background:var(--navy);color:#fff;display:grid;place-items:center;font-style:normal;font-size:.62rem;font-weight:800;line-height:.9;text-align:center;}
+    .sc-top{flex-wrap:wrap;margin-bottom:18px;}
+    .sc-progress{order:3;flex-basis:100%;}
+    .sc-week{margin-left:auto;}
+    .sc-say-m{display:flex;gap:10px;align-items:flex-start;margin:0 0 18px;padding:12px;border-radius:var(--radius);background:#F2F4F8;border:1px solid #DCE1EA;font-size:.9rem;color:#2b3345;}
+    .sc-say-m b{flex:none;width:30px;height:30px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-family:var(--font-head);font-size:.72rem;}
+    .mail-head{grid-template-columns:56px minmax(0,1fr);padding:12px 14px;}
+    .mail-body{padding:16px 16px 4px;}
+    .sc-decide button{flex:1 1 100% !important;}
+    .bar{padding-top:10px;padding-bottom:calc(10px + env(safe-area-inset-bottom));}
+    .sum li{flex-direction:column;align-items:flex-start;gap:8px;}
+    .pt-head{grid-template-columns:30px minmax(0,1fr);padding:14px;}
+    .pt-more{grid-column:2;justify-self:start;}
+    .carousel,.dots,.count,.fullsize{max-width:none;}
   }
+  @media (max-width:599px){ .bar-count{display:none !important;} }
+  @media (min-width:600px) and (max-width:899px){
+    .sc-content{padding:24px 32px 28px;}
+    .sc-top,.sc-say-m,.sc-stage,.sc-nav{max-width:680px;width:100%;margin-left:auto;margin-right:auto;}
+    .sc-say-m{margin-bottom:18px;}
+  }
+  @media (max-width:420px){ .bar-btns button{font-size:.94rem;padding-left:12px !important;padding-right:12px !important;} }
+  @media(prefers-reduced-motion:reduce){ *{transition:none !important;animation:none !important;} }
+  .sc-h:focus,.sc-h:focus-visible{outline:none;} /* headings take focus for screen readers only; nothing to tap */
 </style>
 </head>
 <body>
-  <div class="wrap">
-    <p class="eyebrow" id="eyebrow">SMRT &middot; Newsletter sign-off</p>
-
-    <div id="holnote" class="holnote hide" role="region" aria-label="Your holiday note">
-      <div class="holnote-t"><b id="holnoteT">Your holiday note to past clients is ready.</b><span id="holnoteS"></span></div>
-      <a id="holnoteA" href="#">Read it</a>
+<div class="sc-shell"><div class="sc-frame">
+  <aside class="sc-rail" aria-label="Your sign-off">
+    <div class="sc-rail-in">
+      <div class="sc-logo"><i>SM<br>RT</i><span>SMRT</span></div>
+      <div class="sc-who">
+        <div class="sc-who-row"><div class="sc-av" id="scAv" aria-hidden="true"></div><div><div class="sc-kicker">Your assistant</div><div class="sc-who-name" id="scAsst">Your assistant</div></div></div>
+        <p id="scSay" aria-live="polite"></p>
+      </div>
+      <nav class="sc-steps" id="scSteps" aria-label="What's waiting"></nav>
+      <div class="sc-foot" id="scFoot">Each answer saves when you tap it.</div>
     </div>
-
-    <div id="banner" class="banner hide">
-      <h1 id="subject">Weekly Market Update</h1>
-      <div class="meta" id="weekmeta"></div>
-      <span id="statuspill" class="pill">Waiting on your sign-off</span>
-      <a id="slidesJump" class="pill jump hide" href="#slides">Instagram slides ready</a>
-      <a id="workpostJump" class="pill jump hide" href="#workpost">Monday post waiting</a>
-      <p id="hint" class="hint hide"></p>
+  </aside>
+  <main class="sc-content">
+    <div class="sc-top">
+      <div class="sc-mlogo"><i>SM<br>RT</i><span>SMRT</span></div>
+      <div class="sc-progress" aria-hidden="true"><i id="scProg"></i></div>
+      <span class="sc-week" id="scWeek">This week</span>
     </div>
+    <div class="sc-say-m" id="scSayM"><b id="scAvM" aria-hidden="true"></b><span id="scSayMText"></span></div>
+    <div class="sc-stage">
 
-    <div id="stage">
-      <div class="draft"><div class="loading">Loading this week's issue&hellip;</div></div>
-    </div>
-    <p id="note" class="note hide">This is the email exactly as it goes out. Want changes? Reply to the text with what you'd change.</p>
-
-    <section id="workpost" class="workpost hide" aria-labelledby="workpostTitle">
-      <p class="eyebrow">SMRT &middot; Monday Instagram post</p>
-      <h2 id="workpostTitle">Monday's Instagram post</h2>
-      <p class="sub" id="workpostSub">Last week's numbers, exactly as it posts. Approving it is separate from the newsletter.</p>
-      <div id="wpPair" class="wp-pair"></div>
-      <div class="caption-card"><h3>Caption</h3><p id="wpCaption"></p></div>
-      <div class="slides-action">
-        <p id="wpBefore" class="posts-at hide"></p>
-        <div id="wpActions" class="wp-actions hide">
-          <button id="wpSkipBtn" class="skip" type="button" disabled>Skip this week</button>
-          <button id="wpApproveBtn" class="approve" type="button" disabled>&#10003; Approve post</button>
+      <section class="sc-step active" data-step="newsletter" aria-labelledby="nlTitle">
+        <p class="eyebrow" id="eyebrow">Your newsletter</p>
+        <h1 class="sc-h" id="nlTitle" tabindex="-1">This week's issue.</h1>
+        <p class="setup" id="nlSetup">Exactly as it goes to your list Tuesday. Give it a read, then approve it.</p>
+        <div id="banner" class="banner hide">
+          <h2 id="subject">Weekly Market Update</h2>
+          <div class="meta" id="weekmeta"></div>
+          <span id="statuspill" class="pill">Waiting on your sign-off</span>
+          <a id="slidesJump" class="pill jump hide" href="#slides">Instagram slides ready</a>
+          <a id="workpostJump" class="pill jump hide" href="#workpost">Monday post waiting</a>
+          <p id="hint" class="hint hide"></p>
         </div>
-        <div id="wpStatus" class="slides-status hide" role="status"></div>
-        <p id="wpMsg" class="slides-msg" role="status"></p>
-      </div>
-    </section>
+        <div id="stage">
+          <div class="draft"><div class="loading">Loading this week's issue&hellip;</div></div>
+        </div>
+        <p id="note" class="note hide">This is the email exactly as it goes out. Want changes? Reply to the text with what you'd change.</p>
+        <div id="bar" class="bar hide">
+          <div class="bar-inner">
+            <div id="barInfo" class="bar-info hide"><p id="barCount" class="bar-count hide"></p><p id="barMsg" class="bar-msg hide" role="status"></p></div>
+            <div class="bar-btns">
+              <button class="hold" id="holdBtn" type="button">Hold this week</button>
+              <button class="approve" id="approveBtn" type="button">&#10003; Approve &amp; send</button>
+            </div>
+          </div>
+        </div>
+      </section>
 
-    <section id="slides" class="slides hide" aria-labelledby="slidesTitle">
-      <p class="eyebrow">SMRT &middot; Instagram slides</p>
-      <h2 id="slidesTitle">This week's Instagram slides</h2>
-      <p class="sub">Swipe through them. This is exactly what posts, source notice and all. Approving the slides is separate from the newsletter above.</p>
-      <div id="carousel" class="carousel" role="region" aria-roledescription="carousel" aria-label="Instagram slides" tabindex="0">
-        <div id="track" class="track"></div>
-        <button id="prevBtn" class="nav prev" type="button" aria-label="Previous slide">&#8249;</button>
-        <button id="nextBtn" class="nav next" type="button" aria-label="Next slide">&#8250;</button>
-      </div>
-      <div id="dots" class="dots"></div>
-      <p id="count" class="count" aria-live="polite"></p>
-      <a id="fullsize" class="fullsize" target="_blank" rel="noopener">Open this slide full size</a>
-      <div class="caption-card"><h3>Caption</h3><p id="captionText"></p></div>
-      <div class="slides-action">
-        <p id="postsAt" class="posts-at hide"></p>
-        <button id="approveSlidesBtn" class="approve" type="button" disabled>&#10003; Approve slides</button>
-        <div id="slidesStatus" class="slides-status hide" role="status"></div>
-        <p id="slidesMsg" class="slides-msg" role="status"></p>
-      </div>
-    </section>
-  </div>
+      <section class="sc-step" data-step="points" aria-labelledby="ptTitle">
+        <p class="eyebrow">Your talking points</p>
+        <h1 class="sc-h" id="ptTitle" tabindex="-1">What you'll say this week.</h1>
+        <p class="setup" id="ptSetup">Your leads and past clients each get a short note on one of these, from you, with their own name. One yes covers the week.</p>
+        <div class="points" id="ptList"></div>
+        <div class="sc-decide" id="ptDecide">
+          <button class="approve" id="ptYes" type="button">Yes, send these as me</button>
+          <button class="hold" id="ptNo" type="button">Let my assistant handle them</button>
+          <p class="sc-fine" id="ptFine"></p>
+        </div>
+        <div id="ptState" class="sc-state hide" role="status"></div>
+        <button id="ptChange" class="nl-btn link hide" type="button">Change my answer</button>
+        <p id="ptMsg" class="slides-msg" role="status"></p>
+      </section>
 
-  <div id="bar" class="bar hide">
-    <div class="bar-inner">
-      <div id="barInfo" class="bar-info hide"><p id="barCount" class="bar-count hide"></p><p id="barMsg" class="bar-msg hide" role="status"></p></div>
-      <div class="bar-btns">
-        <button class="hold" id="holdBtn" type="button">Hold this week</button>
-        <button class="approve" id="approveBtn" type="button">&#10003; Approve &amp; send</button>
-      </div>
+      <section class="sc-step" data-step="holiday" aria-labelledby="holTitle">
+        <p class="eyebrow">Your holiday note</p>
+        <h1 class="sc-h" id="holTitle" tabindex="-1">A holiday hello to your past clients.</h1>
+        <p class="setup" id="holSetup">Each past client gets this from you, with their own name where you see Jordan. Change any words you like.</p>
+        <div class="hol" id="holCard">
+          <div class="hol-top"><p class="hol-tag" id="holTag">What they get</p><button class="pt-more" id="holEditBtn" type="button">Edit the words</button></div>
+          <div class="mail" id="holMail">
+            <dl class="mail-head" id="holHead"></dl>
+            <div class="mail-body" id="holBody"></div>
+          </div>
+          <form class="hol-edit hide" id="holForm" novalidate>
+            <label>Subject<input id="holSubj" type="text" maxlength="80" autocomplete="off" spellcheck="true"></label>
+            <label>Your note<textarea id="holText" rows="12" spellcheck="true"></textarea></label>
+            <p class="hol-how"><code>[First name]</code> becomes each person's own name. Keep your own name on the last line. Sending your version counts as your yes.</p>
+            <button class="nl-btn link hol-reset hide" id="holReset" type="button">Put back the original words</button>
+            <div class="hol-fix hide" id="holFix" role="alert"><b id="holFixT">A few things to change first</b><ul id="holFixList"></ul></div>
+            <div class="hol-acts">
+              <button class="hold" id="holCancel" type="button">Close</button>
+              <button class="approve" id="holSave" type="submit">Save and send as me</button>
+            </div>
+          </form>
+        </div>
+        <div class="sc-decide" id="holDecide">
+          <button class="approve" id="holYes" type="button">Yes, send this as me</button>
+          <button class="hold" id="holNo" type="button">Not this year</button>
+        </div>
+        <div id="holState" class="sc-state hide" role="status"></div>
+        <button id="holChange" class="nl-btn link hide" type="button">Change my answer</button>
+        <p id="holMsg" class="slides-msg" role="status"></p>
+      </section>
+
+      <section class="sc-step" data-step="slides" aria-labelledby="slidesTitle">
+        <section id="slides" class="slides hide">
+          <p class="eyebrow">Your Instagram slides</p>
+          <h1 class="sc-h" id="slidesTitle" tabindex="-1">Your post for the week.</h1>
+          <p class="setup sub">Swipe through. This is exactly what posts, source notice and all.</p>
+          <div id="carousel" class="carousel" role="region" aria-roledescription="carousel" aria-label="Instagram slides" tabindex="0">
+            <div id="track" class="track"></div>
+            <button id="prevBtn" class="nav prev" type="button" aria-label="Previous slide">&#8249;</button>
+            <button id="nextBtn" class="nav next" type="button" aria-label="Next slide">&#8250;</button>
+          </div>
+          <div id="dots" class="dots"></div>
+          <p id="count" class="count" aria-live="polite"></p>
+          <a id="fullsize" class="fullsize" target="_blank" rel="noopener">Open this slide full size</a>
+          <div class="caption-card"><h3>Caption</h3><p id="captionText"></p></div>
+          <div class="slides-action">
+            <p id="postsAt" class="posts-at hide"></p>
+            <button id="approveSlidesBtn" class="approve" type="button" disabled>&#10003; Approve the slides</button>
+            <div id="slidesStatus" class="slides-status hide" role="status"></div>
+            <p id="slidesMsg" class="slides-msg" role="status"></p>
+          </div>
+        </section>
+      </section>
+
+      <section class="sc-step" data-step="workpost" aria-labelledby="workpostTitle">
+        <section id="workpost" class="workpost hide">
+          <p class="eyebrow">Your Monday post</p>
+          <h1 class="sc-h" id="workpostTitle" tabindex="-1">Last week, in two slides.</h1>
+          <p class="setup sub" id="workpostSub">Last week's numbers, exactly as it posts on Instagram today.</p>
+          <div id="wpPair" class="wp-pair"></div>
+          <div class="caption-card"><h3>Caption</h3><p id="wpCaption"></p></div>
+          <div class="slides-action">
+            <p id="wpBefore" class="posts-at hide"></p>
+            <div id="wpActions" class="wp-actions hide">
+              <button id="wpSkipBtn" class="skip" type="button" disabled>Skip this week</button>
+              <button id="wpApproveBtn" class="approve" type="button" disabled>&#10003; Approve the post</button>
+            </div>
+            <div id="wpStatus" class="slides-status hide" role="status"></div>
+            <p id="wpMsg" class="slides-msg" role="status"></p>
+          </div>
+        </section>
+      </section>
+
+      <section class="sc-step" data-step="done" aria-labelledby="doneTitle">
+        <p class="eyebrow" id="doneEyebrow">All set</p>
+        <h1 class="sc-h" id="doneTitle" tabindex="-1">You're done for the week.</h1>
+        <p class="setup" id="doneSetup"></p>
+        <ul class="sum" id="doneList"></ul>
+      </section>
+
     </div>
-  </div>
-
+    <div class="sc-nav hide" id="scNav">
+      <button class="sc-btn" id="scBack" type="button" hidden>&#8592; Back</button>
+      <span class="c" id="scCount"></span>
+      <button class="sc-btn" id="scNext" type="button" hidden>Next &#8594;</button>
+    </div>
+  </main>
+</div></div>
 <script>
 (function(){
   var FN = "https://fhxnzsqxbfclerivryrt.supabase.co/functions/v1/newsletter-review";
@@ -289,6 +448,7 @@
   var preview = null;
   function firstWord(name){ return String(name || "").trim().split(/\s+/)[0] || "them"; }
   function paintPreview(p){
+    if(SC.steps.length) setTimeout(paintRail, 0);
     var pill = el("statuspill"), approve = el("approveBtn"), hold = el("holdBtn"), who = firstWord(p.agent_name);
     approve.disabled = false; hold.disabled = false;
     approve.textContent = "\u2713 Looks right, send to " + who;
@@ -329,6 +489,7 @@
   }
   function message(text){
     ctx = null; rowEls = {};
+    if(!view){ el("eyebrow").textContent = "Your sign-off link"; el("nlTitle").textContent = "Nothing to sign off here."; el("nlSetup").classList.add("hide"); document.querySelector(".sc-progress").classList.add("hide"); el("scWeek").classList.add("hide"); el("scSay").textContent = ""; el("scSayMText").textContent = ""; el("scSayM").classList.add("hide"); el("scAv").textContent = "\u2713"; }
     stage.innerHTML = '<div class="draft"><div class="loading"></div></div>';
     stage.querySelector(".loading").textContent = text;
   }
@@ -470,9 +631,9 @@
     Object.keys(c.spacers).forEach(function(k){ if(keys.indexOf(k) < 0 || !rowEls[k] || rowEls[k].style.display === "none"){ c.spacers[k].remove(); delete c.spacers[k]; } });
     // things drawn inside the email stay readable at any scale
     Array.prototype.forEach.call(doc.querySelectorAll("[data-nl-tag]"), function(t){
-      t.style.cssText = "font:700 " + (11 / scale) + "px Inter,Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#073b70;background:#eaf1f8;padding:" + (5 / scale) + "px " + (10 / scale) + "px;margin:0 0 " + (8 / scale) + "px;display:block;";
+      t.style.cssText = "font:700 " + (11 / scale) + "px Inter,Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#16294B;background:#EEF1F7;padding:" + (5 / scale) + "px " + (10 / scale) + "px;margin:0 0 " + (8 / scale) + "px;display:block;";
     });
-    Array.prototype.forEach.call(doc.querySelectorAll("[data-nl-new]"), function(n){ n.style.boxShadow = "-" + (5 / scale) + "px 0 0 0 #073b70"; });
+    Array.prototype.forEach.call(doc.querySelectorAll("[data-nl-new]"), function(n){ n.style.boxShadow = "-" + (5 / scale) + "px 0 0 0 #16294B"; });
     var boxW = box.clientWidth;
     live.forEach(function(o){
       var r = o.sp.getBoundingClientRect(), w = r.width * scale, l = r.left * scale;
@@ -543,6 +704,7 @@
   // The server's view of the issue: draw it, keeping what is open on the page (a note being typed, a proposal being weighed).
   function applyView(d, opts){
     opts = opts || {};
+    if(SC.steps.length){ notesFromView(d); holFromView(d); }
     var keepTop = opts.stable && rowEls[opts.stable] ? rowEls[opts.stable].getBoundingClientRect().top : null;
     view = d;
     sections = d.preview ? [] : (d.sections || []).slice().sort(function(a, b){ return a.index - b.index; });
@@ -805,16 +967,25 @@
 
   // ---- the bar: Approve & send, Hold this week, and a quiet count ----
   function busyAny(){ return Object.keys(ui).some(function(k){ return ui[k].mode === "busy"; }); }
+  // the line under the title says where the newsletter stands, so an approved issue never asks to be approved
+  function paintSetup(d){
+    el("nlSetup").textContent = d.held ? "Held, so it isn't going out this week. This is how it reads."
+      : d.signed_off ? (d.can_edit === false ? "Approved and on its way. This is exactly what your list gets." : "Approved for Tuesday, exactly as it reads here. You can still change it or hold it.")
+      : "Exactly as it goes to your list Tuesday. Give it a read, then approve it.";
+  }
   function paintBar(){
     if(preview){ paintPreview(preview); return; }
     var d = view; if(!d) return;
     var pill = el("statuspill"), approve = el("approveBtn"), hold = el("holdBtn");
+    if(nlStuck()){ pill.textContent = d.revision_in_progress ? "New version coming" : "Not ready"; pill.className = "pill"; if(SC.steps.length) paintRail(); return; }
+    paintSetup(d);
     var busy = busyAny();
     approve.disabled = busy; hold.disabled = busy;
-    approve.textContent = "✓ Approve everything"; hold.textContent = "Hold this week";
+    approve.textContent = SC.steps.length > 1 ? "✓ Approve the newsletter" : "✓ Approve everything"; hold.textContent = "Hold this week";
     if(d.signed_off){
-      pill.textContent = "Signed off. Sends Tuesday"; pill.className = "pill ok";
-      approve.textContent = "✓ Approved"; approve.disabled = true;
+      pill.textContent = d.can_edit === false ? "Approved. On its way" : "Approved. Sends Tuesday"; pill.className = "pill ok";
+      var to = nextWaiting();
+      approve.textContent = to > 0 ? "Next: " + LABEL[SC.steps[to]] + " →" : "✓ Approved"; approve.disabled = busy || to < 0;
     } else if(d.held){
       pill.textContent = "Held. Not sending this week"; pill.className = "pill";
       hold.disabled = true; approve.textContent = "✓ Send it after all";
@@ -822,7 +993,7 @@
       pill.textContent = "Waiting on your sign-off"; pill.className = "pill";
     }
     var count = "";
-    if(canEdit() && sections.length){
+    if(canEdit() && sections.length && !d.signed_off){ // an approved issue has nothing left to check off
       var tk = sections.filter(function(s){ return drawn(skey(s.index)); });
       var n = tk.filter(function(s){ return s.signed_off; }).length;
       if(tk.length) count = n + " of " + tk.length + (tk.length === 1 ? " section" : " sections") + " checked";
@@ -838,27 +1009,26 @@
     }
     if(!barError && !busy && !preview){
       // the Instagram slides and Monday post are their own decisions, with their own buttons
-      var sw = !slidesEl.classList.contains("hide") && !approveSlides.classList.contains("hide");
-      var pw = !wpEl.classList.contains("hide") && !wpActions.classList.contains("hide");
-      if(sw && pw) msgs.push("Your Instagram slides and post have their own buttons below.");
-      else if(pw) msgs.push("Your Instagram post has its own button below.");
-      else if(sw) msgs.push("Your Instagram slides have their own button below.");
+      var later = SC.steps.length && window.innerWidth >= 600 ? laterText() : ""; // on a phone the assistant's line above already says it
+      if(later) msgs.push(later);
     }
     var cEl = el("barCount"), mEl = el("barMsg");
     cEl.textContent = count; cEl.classList.toggle("hide", !count);
     mEl.textContent = msgs.join(" "); mEl.classList.toggle("hide", !msgs.length); mEl.classList.toggle("err", !!barError);
     el("barInfo").classList.toggle("hide", !count && !msgs.length);
     fitPad();
+    if(SC.steps.length) paintRail();
   }
-  function fitPad(){ if(!bar.classList.contains("hide")) document.body.style.paddingBottom = (bar.offsetHeight + 28) + "px"; }
+  function fitPad(){}
   function paintHint(){
     var h = el("hint"), on = canEdit() && controlKeys().length > 0;
-    h.textContent = on ? HINT : ""; h.classList.toggle("hide", !on);
+    h.textContent = !on ? "" : view.signed_off ? "Want something different? Tap Change this under any part." : HINT; h.classList.toggle("hide", !on);
   }
   // The issue and the bar, from the server's answer. Run on load and again whenever the page asks the server again.
   function showIssue(d){
     if(d.revision_in_progress || !d.html){
       view = d; ctx = null; rowEls = {}; bar.classList.add("hide"); note.classList.add("hide"); paintHint();
+      el("nlSetup").textContent = d.revision_in_progress ? "A new version is being written." : "This week's issue didn't load.";
       message(d.revision_in_progress ? "A revision is in progress. You'll get a fresh link to sign off once it's ready." : "The preview couldn't be built (" + (d.render_error || "unknown") + "). Nothing will send until it's fixed.");
       return;
     }
@@ -946,6 +1116,7 @@
     slidesMsg.textContent = "";
     var jump = el("slidesJump"); jump.textContent = "Slides approved"; jump.className = "pill ok jump";
     if(view) paintBar();
+    if(SC.steps.length) paintRail();
   }
   function step(){
     return track.children.length > 1 ? track.children[1].offsetLeft - track.children[0].offsetLeft : track.clientWidth;
@@ -1025,13 +1196,13 @@
   approveSlides.addEventListener("click", function(){
     var b = this; b.disabled = true; b.textContent = "Approving\u2026"; slidesMsg.textContent = "";
     post("approve_slides").then(function(res){
-      if(res.d && res.d.ok && res.d.slides){ showApproved(res.d.slides); return; }
-      b.textContent = "\u2713 Approve slides";
+      if(res.d && res.d.ok && res.d.slides){ showApproved(res.d.slides); answered("slides"); return; }
+      b.textContent = "\u2713 Approve the slides";
       var why = res.d && res.d.error;
       if(res.status === 410) slidesMsg.textContent = "This link has expired.";
       else if(why === "not_eligible") { b.disabled = true; slidesMsg.textContent = "These slides can't be approved right now. Instagram posting is off for your account or Instagram isn't connected."; }
       else { b.disabled = false; slidesMsg.textContent = "Couldn't approve the slides. Please try again."; }
-    }).catch(function(){ b.disabled = false; b.textContent = "\u2713 Approve slides"; slidesMsg.textContent = "Couldn't approve the slides. Please try again."; });
+    }).catch(function(){ b.disabled = false; b.textContent = "\u2713 Approve the slides"; slidesMsg.textContent = "Couldn't approve the slides. Please try again."; });
   });
 
   // ---- FEA-MWTGYZXR: Monday's Instagram post (last week's numbers). Its own decision: nothing here reads or changes the newsletter's state or the
@@ -1057,8 +1228,10 @@
   }
   // Everything that changes with an answer, from the server's own word for it.
   function wpPaint(s){
+    wpState = s;
     wpMsg.textContent = "";
     var waiting = s.state === "waiting";
+    el("workpostSub").textContent = waiting ? "Last week's numbers, exactly as it posts on Instagram today." : s.state === "approved" ? "Last week's numbers, exactly as it posts on Instagram." : "Last week's numbers. This one isn't posting.";
     wpActions.classList.toggle("hide", !waiting);
     wpBefore.classList.toggle("hide", !waiting);
     if(waiting){
@@ -1141,7 +1314,7 @@
         var d = res.d || {};
         busyBtn.textContent = label;
         // ok, or already answered (by text or another tap): the stored answer is what the page shows
-        if(d.work_post && (d.ok || d.work_post.state !== "waiting")){ wpPaint(d.work_post); if(d.ok && d.already) wpMsg.textContent = "This was already decided, so nothing changed."; return; }
+        if(d.work_post && (d.ok || d.work_post.state !== "waiting")){ wpPaint(d.work_post); if(d.ok && d.already) wpMsg.textContent = "This was already decided, so nothing changed."; else answered("workpost"); return; }
         if(res.status === 410){ wpMsg.textContent = "This link has expired."; return; }
         if(d.error === "busy"){ again(); wpMsg.textContent = "Your assistant is texting you about this post right now. Try again in a minute."; return; }
         if(d.error === "not_current" && d.reason === "content_changed"){ wpMsg.textContent = "This post changed since the page loaded. Please reload to see the latest before approving."; return; }
@@ -1161,6 +1334,454 @@
     skipArmed = setTimeout(function(){ skipArmed = null; wpSkip.textContent = "Skip this week"; wpMsg.textContent = ""; }, 5000);
   });
 
+  // ---- FEA-MXNIOF88: one card at a time. The cards are the blocks above, unchanged in what they do; this only decides which one shows, says
+  // what each is waiting on, and moves on after an answer. Only what is waiting gets a card: the slides and the Monday post appear when the
+  // server sends them, the talking points when it sends agent_notes (only for an account that has them switched on). ----
+  var SC = { steps: [], at: 0, d: null, asst: "", first: "", answeredAt: {}, timer: 0 };
+  var stepEls = {};
+  Array.prototype.forEach.call(document.querySelectorAll(".sc-step"), function(n){ stepEls[n.getAttribute("data-step")] = n; });
+  var LABEL = { newsletter: "Newsletter", points: "Talking points", holiday: "Holiday note", slides: "Instagram slides", workpost: "Monday post", done: "Done" };
+  var NUMW = ["no", "one", "two", "three", "four", "five", "six"];
+  function initials(name){
+    var w = String(name || "").trim().split(/\s+/).filter(Boolean);
+    if(!w.length) return "";
+    return (w.length > 1 ? w[0].charAt(0) + w[1].charAt(0) : w[0].slice(0, 2)).toUpperCase();
+  }
+  function asstName(){ return SC.asst || "your assistant"; }
+  function cap(s){ return s.charAt(0).toUpperCase() + s.slice(1); }
+  // Each card's answer, from the server's own word for it: "yes", "no" or "" (not answered yet).
+  function nlStuck(){ return !!view && !preview && (view.revision_in_progress || !view.html); }
+  function nextWaiting(){ for(var i = 1; i < SC.steps.length; i++){ if(waits(SC.steps[i])) return i; } return -1; }
+  function waits(k){ return k !== "done" && !answerOf(k) && !(k === "newsletter" && nlStuck()); }
+  function answerOf(key){
+    if(key === "newsletter"){
+      if(preview) return preview.cleared ? "yes" : preview.last_action === "not_yet" ? "no" : "";
+      return view ? (view.signed_off ? "yes" : view.held ? "no" : "") : "";
+    }
+    if(key === "slides"){
+      if(!slidesStatus.classList.contains("hide") && approveSlides.classList.contains("hide")) return "yes";
+      if(approveSlides.classList.contains("hide") || el("carousel").classList.contains("hide")) return "no"; // can't be approved, or didn't load
+      return "";
+    }
+    if(key === "workpost"){
+      var s = wpState; if(!s) return wpEl.classList.contains("hide") ? "" : "no"; // shown but couldn't load
+      return s.state === "approved" ? "yes" : s.state === "waiting" ? "" : "no";
+    }
+    if(key === "points"){
+      var n = SC.notes; if(!n) return "";
+      return n.status === "approved" ? "yes" : n.status === "held" ? "no" : "";
+    }
+    if(key === "holiday"){
+      var h = SC.hol; if(!h) return "";
+      return h.answer === "approved" ? "yes" : h.answer === "skipped" ? "no" : "";
+    }
+    return "";
+  }
+  var wpState = null;
+  function stateWord(key, a){
+    if(key === "workpost") return a === "yes" ? "Approved" : a === "no" ? (wpState && wpState.state === "skipped" ? "Skipped" : "Not posting") : "";
+    if(key === "points") return a === "yes" ? "Approved" : a === "no" ? "Skipped" : "";
+    if(key === "holiday") return a === "yes" ? "Approved" : a === "no" ? "Not this year" : "";
+    return a === "yes" ? "Approved" : a === "no" ? "Held" : "";
+  }
+  function sayFor(key){
+    if(key === "newsletter"){
+      if(preview && preview.cleared) return "You cleared " + preview.agent_name + "'s first newsletter. Their own sign-off comes next.";
+      if(preview) return "This is " + preview.agent_name + "'s first newsletter. They haven't seen it. Nothing goes to them until you say it looks right.";
+      // only what still waits on an answer is counted
+      var openKeys = SC.steps.filter(waits), n = openKeys.length, nl = answerOf("newsletter");
+      var hr = new Date().getHours(), part = hr < 12 ? "Morning" : hr < 17 ? "Afternoon" : "Evening";
+      var hi = SC.first ? part + ", " + SC.first + ". " : part + ". ";
+      if(nl || nlStuck()){
+        var stands = nl === "yes" ? "Your newsletter is approved. " : nl === "no" ? "Your newsletter is on hold. " : view.revision_in_progress ? "Your newsletter is being rewritten. You'll get a fresh link. " : "Your newsletter didn't load, and nothing sends until it's fixed. ";
+        if(!n) return hi + stands + "Nothing else needs you.";
+        return hi + stands + (n === 1 ? "Your " + thing(openKeys[0]) + (openKeys[0] === "slides" || openKeys[0] === "points" ? " still need" : " still needs") + " your answer." : cap(NUMW[n] || String(n)) + " things still need your answer.");
+      }
+      return n > 1 ? hi + cap(NUMW[n] || String(n)) + " things this week, about a minute. Your newsletter first." : hi + "Just your newsletter this week. Give it a read.";
+    }
+    if(key === "points") return "These are what I'll talk about with your people this week. Say yes and the notes go out from you. Skip and I send them from me, like always.";
+    if(key === "holiday" && answerOf("holiday")) return answerOf("holiday") === "yes" ? "Your holiday note is approved. You can still change your answer." : "No holiday note this year. You can still change your answer.";
+    if(key === "holiday") return "New this week: a holiday hello to your past clients, from you. Change any words you like. Nothing goes out without your yes.";
+    if(key === "slides") return answerOf("slides") === "yes" ? "Your slides are approved. Nothing to do here." : "Your slides for the week. Nothing posts without your yes.";
+    if(key === "workpost"){
+      var wa = answerOf("workpost");
+      return wa === "yes" ? "You approved this one. Nothing to do here." : wa === "no" ? (wpState && (wpState.state === "too_late" || wpState.state === "skipped") ? "Nothing to do here. A new one comes next Monday." : "This one can't go up right now.") : "Last week's numbers, ready for Instagram today. It only goes up if you approve it.";
+    }
+    var open = SC.steps.filter(waits).length;
+    if(!open) return "Thanks" + (SC.first ? ", " + SC.first : "") + ". You're set for the week.";
+    return "Thanks. Here's what happens with anything you leave open.";
+  }
+  function thing(k){ return k === "points" ? "talking points" : k === "holiday" ? "holiday note" : k === "slides" ? "Instagram slides" : k === "workpost" ? "Monday post" : "newsletter"; }
+  // The cards after the newsletter that still wait on an answer, in one sentence for the newsletter's own bar.
+  function laterText(){
+    var names = SC.steps.filter(function(k){ return k !== "newsletter" && k !== "done" && !answerOf(k); }).map(thing);
+    if(!names.length) return "";
+    var list = names.length === 1 ? names[0] : names.slice(0, -1).join(", ") + " and " + names[names.length - 1];
+    if(names.length > 1) return "Your " + list + " come next, each with its own yes.";
+    return names[0] === "Monday post" || names[0] === "holiday note" ? "Your " + names[0] + " comes next, with its own yes." : "Your " + list + " come next, with their own yes.";
+  }
+  function paintRail(){
+    var nav = el("scSteps"), had = document.activeElement && document.activeElement.parentNode === nav ? Array.prototype.indexOf.call(nav.children, document.activeElement) : -1;
+    nav.textContent = "";
+    SC.steps.forEach(function(key, i){
+      var a = answerOf(key), b = mk("button", "sc-pill" + (i === SC.at ? " active" : "") + (a ? " " + a : ""));
+      b.type = "button";
+      if(i === SC.at) b.setAttribute("aria-current", "step");
+      var num = mk("span", "n", a === "yes" ? "✓" : String(i + 1));
+      b.appendChild(num); b.appendChild(mk("span", "l", LABEL[key])); b.appendChild(mk("span", "s", key === "done" ? "" : stateWord(key, a)));
+      b.setAttribute("aria-label", LABEL[key] + (a ? ", " + stateWord(key, a) : ""));
+      b.addEventListener("click", function(){ go(i); });
+      nav.appendChild(b);
+    });
+    if(had >= 0 && nav.children[had]) nav.children[had].focus();
+    var key = SC.steps[SC.at] || "newsletter", say = sayFor(key);
+    if(el("scSay").textContent !== say){ el("scSay").textContent = say; el("scSayMText").textContent = say; }
+    el("scProg").style.width = Math.round((SC.at + 1) / Math.max(1, SC.steps.length) * 100) + "%";
+    var back = el("scBack"), next = el("scNext");
+    back.hidden = SC.at === 0;
+    next.hidden = SC.at >= SC.steps.length - 1;
+    next.innerHTML = SC.steps[SC.at + 1] === "done" ? "Finish &#8594;" : "Next &#8594;";
+    el("scCount").textContent = SC.steps.length > 1 ? (SC.at + 1) + " of " + SC.steps.length : "";
+    el("scNav").classList.toggle("hide", SC.steps.length < 2);
+    if(key === "done") paintDone();
+  }
+  function go(i, opts){
+    if(i < 0 || i >= SC.steps.length) return;
+    var backwards = i < SC.at;
+    if(SC.timer){ clearTimeout(SC.timer); SC.timer = 0; }
+    SC.at = i;
+    Object.keys(stepEls).forEach(function(k){ stepEls[k].classList.remove("active", "back"); });
+    var cur = stepEls[SC.steps[i]];
+    document.querySelector(".sc-stage").classList.toggle("moving", !(opts && opts.quiet));
+    if(backwards) cur.classList.add("back");
+    cur.classList.add("active");
+    paintRail();
+    if(!(opts && opts.quiet)){
+      window.scrollTo(0, 0);
+      var h = cur.querySelector("h1"); if(h){ try { h.focus({ preventScroll: true }); } catch(e){ h.focus(); } }
+    }
+    if(SC.steps[i] === "newsletter") schedule(true); // the email measures itself again now that it is on screen
+    if(SC.steps[i] === "slides" && slideCount) track.scrollTo({ left: current * step(), behavior: "auto" });
+  }
+  // After an answer: say it on the card, then move on to the next card still open (or the summary), unless the person has moved already.
+  function answered(key){
+    paintRail();
+    var from = SC.at;
+    if(SC.steps[from] !== key || SC.steps.length < 2) return;
+    var said = key === "newsletter" ? document.querySelector(".result") : key === "slides" ? slidesStatus : key === "workpost" ? wpStatus : key === "holiday" ? el("holState") : el("ptState");
+    if(said && said.scrollIntoView){ try { said.scrollIntoView({ block: "center", behavior: reduceMotion ? "auto" : "smooth" }); } catch(e){} }
+    if(SC.timer) clearTimeout(SC.timer);
+    var stay = function(){ if(SC.timer){ clearTimeout(SC.timer); SC.timer = 0; } };
+    setTimeout(function(){ ["pointerdown", "keydown", "focusin"].forEach(function(ev){ stepEls[key].addEventListener(ev, stay, { once: true }); }); }, 0);
+    SC.timer = setTimeout(function(){
+      SC.timer = 0;
+      if(SC.at !== from) return;
+      var nextOpen = -1;
+      for(var i = from + 1; i < SC.steps.length; i++){ if(SC.steps[i] === "done" || !answerOf(SC.steps[i])){ nextOpen = i; break; } }
+      if(nextOpen > 0) go(nextOpen);
+    }, 1600);
+  }
+  function paintDone(){
+    var open = SC.steps.filter(waits).length;
+    el("doneEyebrow").textContent = open ? "Almost there" : "All set";
+    el("doneTitle").textContent = open ? (open === 1 ? "One thing is still open." : cap(NUMW[open] || String(open)) + " things are still open.") : "You're done for the week.";
+    el("doneSetup").textContent = open ? "Tap one to come back to it." : "Nothing else needs you until next Monday.";
+    var ul = el("doneList"); ul.textContent = "";
+    SC.steps.forEach(function(key, i){
+      if(key === "done") return;
+      var a = answerOf(key), li = mk("li"), t = mk("div", "t");
+      var title = key === "newsletter" ? (view && view.subject_line) || "This week's issue"
+        : key === "points" ? (SC.notes ? SC.notes.notes.map(function(x){ return x.subject; }).join(" · ") : "This week's notes")
+        : key === "holiday" ? (SC.hol ? SC.hol.subject : "Your holiday note")
+        : key === "slides" ? "This week's slides" : "Last week's numbers";
+      // an approved Instagram card says what its own status line says (it may be on hold with the newsletter, or not switched on)
+      var igSaid = key === "slides" ? slidesStatus.textContent : key === "workpost" ? wpStatus.textContent : "";
+      var then = key === "holiday" ? (a === "yes" ? "Goes out as you, " + holDates() + "." : a === "no" ? "Not going out this year." : "Won't go out without your yes.")
+        : a === "yes" ? (key === "points" ? "Goes out as you." : key === "newsletter" ? (view && view.can_edit === false ? "On its way to your list." : "Goes out Tuesday.") : igSaid.replace(/^(Slides approved|Approved)( \(you approved it by text\))?\.\s*/, "") || "Approved.")
+        : a === "no" ? (key === "points" ? cap(asstName()) + " sends them, like always." : key === "newsletter" ? "Not going out this week." : "Not posting this week.")
+        : key === "newsletter" ? (nlStuck() ? (view.revision_in_progress ? "Being rewritten. A fresh link comes when it's ready." : "Didn't load. Nothing sends until it's fixed.") : "Goes out Tuesday on its own.") : key === "points" ? cap(asstName()) + " sends them, like always." : "Won't post without your yes.";
+      t.appendChild(mk("b", null, title)); t.appendChild(mk("span", null, LABEL[key] + ". " + then)); li.appendChild(t);
+      var word = a ? stateWord(key, a) : waits(key) ? "Not answered" : (view && view.revision_in_progress ? "Being rewritten" : "Didn't load");
+      li.appendChild(mk("span", "badge " + (a || "open"), word));
+      li.tabIndex = 0; li.setAttribute("role", "button");
+      li.addEventListener("click", function(){ go(i); });
+      li.addEventListener("keydown", function(e){ if(e.key === "Enter" || e.key === " "){ e.preventDefault(); go(i); } });
+      ul.appendChild(li);
+    });
+  }
+  // ---- talking points ----
+  // agent_notes from the server: {set_id, notes_hash, status: ready|approved|held, can_decide, from_name, from_email,
+  //   notes: [{point, topic, subject, body}]}. The body carries {first_name} where each person's own name goes.
+  function noteBody(text, into){
+    String(text || "").split(/\n{2,}/).forEach(function(par){
+      var p = mk("p"), parts = par.split("{first_name}");
+      parts.forEach(function(seg, j){
+        p.appendChild(document.createTextNode(seg.replace(/\{owner_first_name\}/g, SC.first || "")));
+        if(j < parts.length - 1) p.appendChild(mk("span", "nm", "Jordan"));
+      });
+      into.appendChild(p);
+    });
+  }
+  function firstLine(text){
+    var body = String(text || "").replace(/^\s*(hi|hey|hello)\b[^\n]*\n+/i, "").trim();
+    var m = body.match(/^[^\n]*?[.!?](\s|$)/);
+    return (m ? m[0] : body.split("\n")[0]).replace(/\{first_name\}/g, "").trim();
+  }
+  function paintPoints(){
+    var n = SC.notes; if(!n) return;
+    var list = el("ptList"); list.textContent = "";
+    n.notes.forEach(function(x, i){
+      var card = mk("div", "pt"), head = mk("div", "pt-head"), t = mk("div", "pt-t");
+      head.appendChild(mk("div", "pt-n", String(i + 1)));
+      t.appendChild(mk("b", null, x.subject || x.topic)); t.appendChild(mk("span", null, firstLine(x.body)));
+      head.appendChild(t);
+      var more = mk("button", "pt-more", "See the note"); more.type = "button"; more.setAttribute("aria-expanded", "false");
+      head.appendChild(more); card.appendChild(head);
+      var mail = mk("div", "mail"), dl = mk("dl", "mail-head");
+      dl.appendChild(mk("dt", null, "From")); var fr = mk("dd"); fr.textContent = (n.from_name || "You") + (n.from_email ? " <" + n.from_email + ">" : ""); dl.appendChild(fr);
+      dl.appendChild(mk("dt", null, "To")); var to = mk("dd"); to.appendChild(mk("span", "nm", "Jordan")); to.appendChild(document.createTextNode(" and each lead or past client")); dl.appendChild(to);
+      dl.appendChild(mk("dt", null, "Subject")); dl.appendChild(mk("dd", "subj", x.subject));
+      mail.appendChild(dl);
+      var body = mk("div", "mail-body"); noteBody(x.body, body); mail.appendChild(body);
+      card.appendChild(mail);
+      more.addEventListener("click", function(){
+        var open = card.classList.toggle("open");
+        more.textContent = open ? "Hide the note" : "See the note"; more.setAttribute("aria-expanded", open ? "true" : "false");
+      });
+      list.appendChild(card);
+    });
+    var count = n.notes.length;
+    el("ptSetup").textContent = "Your leads and past clients each get a short note on " + (count === 1 ? "this" : "one of these") + ", from you, with their own name. One yes covers the week.";
+    el("ptNo").textContent = "Let " + asstName() + " handle them";
+    el("ptFine").textContent = count === 1 ? "The note goes out word for word. Only the name changes." : "Every note goes out word for word. Only the name changes.";
+    var st = el("ptState"), a = answerOf("points"), decide = (n.status === "ready" && n.can_decide !== false) || SC.ptChanging === true;
+    el("ptDecide").classList.toggle("hide", !decide);
+    st.classList.toggle("hide", decide);
+    st.className = "sc-state " + (a === "yes" ? "yes" : "no") + (decide ? " hide" : "");
+    st.textContent = n.gone ? "Your newsletter changed, so these notes don't match it any more. " + cap(asstName()) + " sends this week's notes, like always."
+      : a === "yes" ? "These go out as you this week." : a === "no" ? cap(asstName()) + " sends this week's notes, like always." : "These can't be answered any more.";
+    el("ptChange").classList.toggle("hide", decide || !a || n.gone === true);
+  }
+  // the issue's words changed (a section was rewritten): the set no longer matches it and no answer to it counts
+  function notesGone(){ if(!SC.notes) return; SC.notes.gone = true; SC.notes.status = "held"; SC.ptChanging = false; paintPoints(); paintRail(); }
+  // every answer the server sends back carries the card as it stands now
+  function notesFromView(d){
+    if(!SC.notes || !d || d.preview) return;
+    if(d.agent_notes && Array.isArray(d.agent_notes.notes)){ SC.notes = d.agent_notes; SC.ptChanging = false; paintPoints(); }
+    else notesGone(); // a server that sent notes once sends them with every view while they still match
+  }
+  el("ptChange").addEventListener("click", function(){ SC.ptChanging = true; paintPoints(); });
+  function pointsAnswer(action){
+    var n = SC.notes; if(!n) return;
+    var yes = el("ptYes"), no = el("ptNo"), msg = el("ptMsg"), b = action === "notes_approve" ? yes : no, label = b.textContent;
+    yes.disabled = true; no.disabled = true; msg.textContent = ""; b.textContent = action === "notes_approve" ? "Saving…" : "Saving…";
+    var body = { action: action, set_id: n.set_id };
+    if(action === "notes_approve") body.notes_hash = n.notes_hash;
+    api(body, 30000).then(function(res){
+      var d = res.d || {};
+      b.textContent = label; yes.disabled = false; no.disabled = false;
+      if(d.ok){
+        SC.ptChanging = false;
+        if(d.agent_notes) SC.notes = d.agent_notes; else SC.notes.status = action === "notes_approve" ? "approved" : "held";
+        paintPoints(); answered("points"); return;
+      }
+      if(d.agent_notes){ SC.notes = d.agent_notes; paintPoints(); }
+      if(res.status === 410){ msg.textContent = "This link has expired."; return; }
+      if(d.error === "notes_changed"){ msg.textContent = "These notes changed since the page loaded. Take another look before you answer."; return; }
+      if(d.error === "not_found"){
+        // the issue's words changed (a section was rewritten), so these notes no longer match it
+        notesGone(); return;
+      }
+      msg.textContent = "Couldn't save that. Please try again.";
+    });
+  }
+  el("ptYes").addEventListener("click", function(){ pointsAnswer("notes_approve"); });
+  el("ptNo").addEventListener("click", function(){ pointsAnswer("notes_hold"); });
+
+  // ---- OPE-MXNPPY0I: the holiday note ----
+  // holiday from the server: {round_key, opens_on, closes_on, answer: approved|skipped|null, text_id, hash, subject, body, own_words,
+  //   first_name_tag, owner_first_name}. The body is in the agent's own terms: [First name] where each person's name goes, their own name at the end.
+  function holDates(){
+    var h = SC.hol; if(!h) return "";
+    var a = String(h.opens_on || "").split("-"), b = String(h.closes_on || "").split("-");
+    if(a.length < 3 || b.length < 3) return "this week";
+    var m1 = MONTHS[+a[1] - 1], m2 = MONTHS[+b[1] - 1];
+    // kept on one line: "December 21 to 23" never breaks before its last day
+    return m1 + "\u00a0" + (+a[2]) + (m1 === m2 ? "\u00a0to\u00a0" + (+b[2]) : " to " + m2 + "\u00a0" + (+b[2]));
+  }
+  function holBodyInto(text, into){
+    var tag = (SC.hol && SC.hol.first_name_tag) || "[First name]";
+    into.textContent = "";
+    String(text || "").split(/\n{2,}/).forEach(function(par){
+      var p = mk("p"), parts = par.split(tag);
+      parts.forEach(function(seg, j){
+        seg.split("\n").forEach(function(line, k){ if(k) p.appendChild(document.createElement("br")); p.appendChild(document.createTextNode(line)); });
+        if(j < parts.length - 1) p.appendChild(mk("span", "nm", "Jordan"));
+      });
+      into.appendChild(p);
+    });
+  }
+  function holGrow(){ var t = el("holText"); t.style.height = "auto"; t.style.height = Math.max(260, t.scrollHeight + 2) + "px"; }
+  function paintHoliday(){
+    var h = SC.hol; if(!h) return;
+    var editing = SC.holEditing === true;
+    var dl = el("holHead"); dl.textContent = "";
+    dl.appendChild(mk("dt", null, "From")); dl.appendChild(mk("dd", null, h.owner_first_name || "You"));
+    dl.appendChild(mk("dt", null, "To")); var to = mk("dd"); to.appendChild(mk("span", "nm", "Jordan")); to.appendChild(document.createTextNode(" and each of your past clients")); dl.appendChild(to);
+    dl.appendChild(mk("dt", null, "Subject")); dl.appendChild(mk("dd", "subj", h.subject));
+    holBodyInto(h.body, el("holBody"));
+    // changes typed and closed without saving: say so, and offer them back, so a yes below is never mistaken for a yes to them
+    var dirty = !editing && holDirty();
+    var tag = el("holTag"); tag.textContent = editing ? "Editing" : dirty ? "Your changes aren't saved" : h.own_words ? "Your words" : "What they get";
+    tag.classList.toggle("mine", !dirty && !!h.own_words); tag.classList.toggle("unsaved", dirty);
+    el("holEditBtn").textContent = dirty ? "Back to my changes" : "Edit the words";
+    el("holMail").classList.toggle("hide", editing);
+    el("holForm").classList.toggle("hide", !editing);
+    el("holEditBtn").classList.toggle("hide", editing);
+    el("holSetup").textContent = "Each past client gets this from you, " + holDates() + ", with their own name where you see Jordan. Word for word, once each. Change any words you like.";
+    var a = answerOf("holiday"), decide = !editing && (!a || SC.holChanging === true);
+    el("holDecide").classList.toggle("hide", !decide);
+    var st = el("holState");
+    st.className = "sc-state " + (a === "yes" ? "yes" : "no") + (decide || editing || !a ? " hide" : "");
+    st.textContent = a === "yes" ? (h.own_words ? "Your words go out as you, " : "This goes out as you, ") + holDates() + "." : a === "no" ? "No holiday note this year. Nothing goes out." : "";
+    el("holChange").classList.toggle("hide", decide || editing || !a);
+  }
+  // every answer the server sends back carries the card as it stands now (never while the agent is typing)
+  function holFromView(d){
+    if(!SC.hol || !d || d.preview || SC.holEditing) return;
+    if(d.holiday && d.holiday.text_id){ SC.hol = d.holiday; paintHoliday(); }
+  }
+  // problems with the words (a list), or one sentence when the save itself failed, shown beside the buttons that sent it
+  function holShowFix(lines, title){
+    var ul = el("holFixList"); ul.textContent = "";
+    (lines || []).forEach(function(l){ ul.appendChild(mk("li", null, l)); });
+    el("holFixT").textContent = title || "A few things to change first";
+    el("holFix").classList.toggle("hide", !(lines && lines.length) && !title);
+  }
+  // what the agent has typed stays until the page closes: Close keeps it, Edit reopens it, and only "Put back" starts over
+  function holDirty(){ return !!SC.holDraft && (SC.holDraft.subject !== SC.hol.subject || SC.holDraft.body !== SC.hol.body); }
+  function holKeep(){ SC.holDraft = { subject: el("holSubj").value, body: el("holText").value }; el("holReset").classList.toggle("hide", !holDirty()); }
+  function holEdit(on){
+    if(!on && SC.holEditing) holKeep();
+    SC.holEditing = on; el("holMsg").textContent = ""; holShowFix(null);
+    if(on){
+      var w = holDirty() ? SC.holDraft : SC.hol;
+      el("holSubj").value = w.subject; el("holText").value = w.body; el("holReset").classList.toggle("hide", !holDirty());
+    }
+    paintHoliday();
+    if(on){ holGrow(); el("holSubj").focus({ preventScroll: true }); try { el("holCard").scrollIntoView({ block: "start", behavior: reduceMotion ? "auto" : "smooth" }); } catch(e){} }
+    else el("holEditBtn").focus({ preventScroll: true });
+  }
+  // after an answer the button that was tapped is gone: put focus on what replaced it
+  function holFocusAfter(){ var c = el("holChange"); if(!c.classList.contains("hide")) c.focus({ preventScroll: true }); else el("holTitle").focus({ preventScroll: true }); }
+  function holErr(res){
+    var d = res.d || {};
+    if(res.status === 410) return "This link has expired.";
+    if(d.error === "stale") return "The note changed since this page loaded. This is the newest version; take another look before you answer.";
+    if(d.error === "no_card" || d.error === "not_found") return "The holiday note can't be answered any more.";
+    if(d.error === "client_timeout" || d.error === "network") return "Couldn't reach the server. Please try again.";
+    return "Couldn't save that. Please try again.";
+  }
+  function holAnswer(body, busyBtn, busyText, done){
+    var btns = ["holYes", "holNo", "holSave", "holCancel"].map(el), label = busyBtn.textContent;
+    btns.forEach(function(b){ b.disabled = true; }); busyBtn.textContent = busyText; el("holMsg").textContent = "";
+    api(body, 30000).then(function(res){
+      var d = res.d || {};
+      btns.forEach(function(b){ b.disabled = false; }); busyBtn.textContent = label;
+      if(d.ok){ if(d.holiday) SC.hol = d.holiday; done(d); return; }
+      if(d.error === "checks_failed"){ holShowFix(d.problems); el("holFix").scrollIntoView({ block: "center", behavior: reduceMotion ? "auto" : "smooth" }); return; }
+      if(SC.holEditing){
+        // keep the agent's typing; the newest card is taken in behind it, so a retry answers the words now stored
+        if(d.holiday) SC.hol = d.holiday;
+        holShowFix(null, holErr(res)); return;
+      }
+      if(d.holiday){ SC.hol = d.holiday; paintHoliday(); }
+      el("holMsg").textContent = holErr(res);
+    });
+  }
+  el("holEditBtn").addEventListener("click", function(){ holEdit(true); });
+  el("holCancel").addEventListener("click", function(){ holEdit(false); });
+  el("holText").addEventListener("input", function(){ holGrow(); holKeep(); });
+  el("holSubj").addEventListener("input", holKeep);
+  // a fix list goes once the agent starts changing the words it was about
+  ["holText", "holSubj"].forEach(function(id){ el(id).addEventListener("input", function(){ if(!el("holFix").classList.contains("hide")) holShowFix(null); }); });
+  el("holReset").addEventListener("click", function(){
+    SC.holDraft = null; el("holSubj").value = SC.hol.subject; el("holText").value = SC.hol.body; holGrow(); holShowFix(null);
+    el("holReset").classList.add("hide"); el("holText").focus({ preventScroll: true });
+  });
+  el("holChange").addEventListener("click", function(){ SC.holChanging = true; paintHoliday(); el("holYes").focus({ preventScroll: true }); });
+  el("holYes").addEventListener("click", function(){
+    var h = SC.hol; if(!h) return;
+    holAnswer({ action: "holiday_send", text_id: h.text_id, hash: h.hash }, this, "Saving…", function(){ SC.holChanging = false; paintHoliday(); holFocusAfter(); answered("holiday"); });
+  });
+  el("holNo").addEventListener("click", function(){
+    var h = SC.hol; if(!h) return;
+    holAnswer({ action: "holiday_skip", round_key: h.round_key }, this, "Saving…", function(){ SC.holChanging = false; paintHoliday(); holFocusAfter(); answered("holiday"); });
+  });
+  el("holForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    var h = SC.hol; if(!h) return;
+    holAnswer({ action: "holiday_own_words", round_key: h.round_key, subject: el("holSubj").value, body: el("holText").value }, el("holSave"), "Checking…",
+      function(){ SC.holEditing = false; SC.holChanging = false; SC.holDraft = null; el("holReset").classList.add("hide"); holShowFix(null); paintHoliday(); holFocusAfter(); answered("holiday"); });
+  });
+
+  // Which cards there are, from the first answer. Run once, after the blocks above have drawn themselves.
+  function build(d){
+    SC.d = d;
+    var who = d.assistant_name ? String(d.assistant_name).trim() : "";
+    SC.asst = who; SC.first = d.agent_first_name ? String(d.agent_first_name).trim() : "";
+    // no name of its own: one plain line, no avatar letters to guess at
+    el("scAsst").textContent = who || "This week's sign-off";
+    document.querySelector(".sc-kicker").classList.toggle("hide", !who);
+    var ini = initials(who); el("scAv").textContent = ini; el("scAvM").textContent = ini;
+    el("scAv").classList.toggle("hide", !ini); el("scAvM").classList.toggle("hide", !ini);
+    var wk = weekLabel(d.week_start_date).replace(/^Issue for the week/, "Week"); if(wk) el("scWeek").textContent = wk;
+    var steps = ["newsletter"];
+    if(!d.preview && d.agent_notes && Array.isArray(d.agent_notes.notes) && d.agent_notes.notes.length){ SC.notes = d.agent_notes; steps.push("points"); paintPoints(); }
+    if(!d.preview && d.holiday && d.holiday.text_id){ SC.hol = d.holiday; steps.push("holiday"); paintHoliday(); }
+    if(!slidesEl.classList.contains("hide")) steps.push("slides");
+    if(!wpEl.classList.contains("hide")){
+      steps.push("workpost");
+      if(!(d.work_post && d.work_post.slides && d.work_post.slides.length === 2)) el("workpostTitle").textContent = "Last week's numbers.";
+    }
+    if(steps.length > 1) steps.push("done");
+    SC.steps = steps;
+    if(preview){
+      el("eyebrow").textContent = "First-issue preview";
+      el("nlTitle").textContent = firstWord(preview.agent_name) + "'s first newsletter.";
+      el("nlSetup").textContent = preview.cleared ? "Exactly as it goes out. You've cleared it." : "Exactly as it would go out. They haven't seen it.";
+      el("scFoot").textContent = "Only you can see this link.";
+      el("scAsst").textContent = preview.agent_name; document.querySelector(".sc-kicker").textContent = "First issue for";
+      ini = initials(preview.agent_name) || "\u2713"; el("scAv").textContent = ini; el("scAvM").textContent = ini;
+    }
+    // OPE-MXNPPY0I: the older page's holiday notice links straight to this card
+    var startAt = location.hash === "#holiday" ? steps.indexOf("holiday") : -1;
+    go(startAt > 0 ? startAt : 0, { quiet: true });
+    paintBar();
+  }
+  el("scBack").addEventListener("click", function(){ go(SC.at - 1); });
+  el("scNext").addEventListener("click", function(){ go(SC.at + 1); });
+  function typing(t){ return t && (t.tagName === "TEXTAREA" || t.tagName === "INPUT" || t.tagName === "SELECT" || t.isContentEditable); }
+  document.addEventListener("keydown", function(e){
+    if(e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || typing(e.target)) return;
+    if(carousel.contains(e.target)) return; // the slides use their own arrows
+    if(e.target.closest && e.target.closest(".sc-stage") && e.target.matches("button, a, .dot")) return; // a control on the card keeps its keys
+    if(e.key === "ArrowRight"){ go(SC.at + 1); }
+    else if(e.key === "ArrowLeft"){ go(SC.at - 1); }
+  });
+  // A sideways swipe on the card moves between cards; not on the slides or the email, which scroll on their own.
+  var sx = null, sy = 0;
+  document.querySelector(".sc-content").addEventListener("touchstart", function(e){
+    var t = e.target;
+    if(e.touches.length !== 1 || (t.closest && t.closest(".track, .nav, .dots, .wp-pair, .draft, textarea, input"))){ sx = null; return; }
+    sx = e.touches[0].clientX; sy = e.touches[0].clientY;
+  }, { passive: true });
+  document.querySelector(".sc-content").addEventListener("touchend", function(e){
+    if(sx == null) return;
+    var dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; sx = null;
+    if(Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.6) go(SC.at + (dx < 0 ? 1 : -1));
+  }, { passive: true });
+
   if(!/^[0-9a-f]{64}$/.test(token)){ message("This link is missing its code. Please use the link from your text."); return; }
 
   fetch(FN + "?t=" + encodeURIComponent(token)).then(function(r){
@@ -1171,25 +1792,16 @@
     if(!d.ok){ message("We couldn't find this issue. The link may have expired."); return; }
     if(d.preview){
       preview = d.preview;
-      el("eyebrow").textContent = "SMRT \u00b7 First-issue preview";
       document.title = "Preview " + firstWord(preview.agent_name) + "'s first newsletter";
-      note.textContent = "This is " + preview.agent_name + "'s first newsletter, exactly as it would go out. They haven't seen it. Nothing goes to them until you tap Looks right.";
+      note.textContent = preview.cleared ? "This is " + preview.agent_name + "'s first newsletter, exactly as it goes out." : "This is " + preview.agent_name + "'s first newsletter, exactly as it would go out. They haven't seen it. Nothing goes to them until you tap Looks right.";
     }
     el("subject").textContent = d.subject_line || "Weekly Market Update";
     el("weekmeta").textContent = weekLabel(d.week_start_date);
     banner.classList.remove("hide");
-    // OPE-MXNPPY0I: the holiday note waits on its own yes, on the one-card page (same link code)
-    if(!d.preview && d.holiday && d.holiday.text_id){
-      var ha = d.holiday.answer;
-      el("holnoteT").textContent = ha === "approved" ? "Your holiday note is approved." : ha === "skipped" ? "No holiday note this year." : "Your holiday note to past clients is ready.";
-      el("holnoteS").textContent = ha ? "You can still change your answer." : "It goes out from you, with each person's name, once you say yes. Change any words you like.";
-      el("holnoteA").textContent = ha ? "See it" : "Read it";
-      el("holnoteA").href = "/review/next/?t=" + encodeURIComponent(token) + "#holiday";
-      el("holnote").classList.remove("hide");
-    }
     showSlides(d); // the slides never wait on, or follow, the newsletter's state
     if(!d.preview) showWorkPost(d); // FEA-MWTGYZXR: nor does Monday's post
     showIssue(d);
+    build(d);
   }).catch(function(){ message("Something went wrong loading the issue. Please try again."); });
 
   el("approveBtn").addEventListener("click", function(){
@@ -1200,7 +1812,7 @@
       act("preview_clear").then(function(res){
         if(res.d && res.d.ok){
           preview.cleared = true; paintPreview(preview);
-          result("approved", "Cleared", whenText(res.d.ask_when, who));
+          result("approved", "Cleared", whenText(res.d.ask_when, who)); paintRail();
         } else {
           paintPreview(preview); alert(res.status === 410 ? "This link has expired." : "Couldn't clear it. Please try again.");
         }
@@ -1208,6 +1820,7 @@
       return;
     }
     barError = "";
+    if(view && view.signed_off){ var to = nextWaiting(); if(to > 0) go(to); return; }
     b.textContent = "Approving…"; b.disabled = true; el("holdBtn").disabled = true;
     var withQuote = !!(quote && quote.state === "pending" && quote.can_decide);
     var fail = function(res){
@@ -1228,6 +1841,7 @@
         renderRows(); paintBar();
         result("approved", "Approved", "It goes out Tuesday. A copy is on its way to your inbox too." + (quote && quote.state !== "approved" ? " The quote is not in it." : ""));
         refreshSlides();
+        answered("newsletter");
       });
     });
   });
@@ -1257,6 +1871,7 @@
         paintBar();
         result("held", "Held", "Nothing goes out this week. Changed your mind? Tap Send it after all.");
         refreshSlides();
+        answered("newsletter");
         if(!res.d.view) reload().catch(function(){});
       } else {
         barError = errText(res); paintBar();

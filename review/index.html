@@ -966,9 +966,8 @@
     u.saving = true; u.err = ""; renderRow(k);
     var body = { action: action, proposal_id: s.pending.id };
     if(action === "section_accept" && u.confirmId != null && String(u.confirmId) === String(s.pending.id)) body.confirm_findings = true;
-    if(action === "section_discard" && openElse(k)) body.parts_open = true;
     api(body, 30000).then(function(res){
-      if(res.d.ok){ u.confirmId = null; done(k, res); if(res.d.approved_now) sayApproved(); }
+      if(res.d.ok){ u.confirmId = null; done(k, res); }
       else if(res.d.error === "needs_confirm"){
         // the writer's version has a finding: show it and ask again
         u.saving = false; u.err = ""; u.confirmId = s.pending.id;
@@ -1532,14 +1531,15 @@
     cur.classList.add("active");
     paintRail();
     if(!(opts && opts.quiet)){
-      SC.settled = Date.now() + 1000;
+      SC.settled = Date.now() + (opts && opts.auto ? 1000 : 400);
       window.scrollTo(0, 0);
       var h = cur.querySelector("h1"); if(h){ try { h.focus({ preventScroll: true }); } catch(e){ h.focus(); } }
     }
     if(SC.steps[i] === "newsletter") schedule(true); // the email measures itself again now that it is on screen
     if(SC.steps[i] === "slides" && slideCount) track.scrollTo({ left: current * step(), behavior: "auto" });
   }
-  // Every card keeps its yes in the same place, so a tap meant for the last card can land on this one. A card that just arrived takes no answer for a second.
+  // Every card keeps its yes in the same place, so a tap meant for the last card can land on this one. A card the page
+  // brought up by itself takes no answer for a second; one the owner asked for, only long enough to ignore the second half of a double tap.
   document.querySelector(".sc-stage").addEventListener("click", function(e){
     if(Date.now() >= (SC.settled || 0) || !e.target.closest || !e.target.closest(".approve, .hold, .skip")) return;
     e.preventDefault(); e.stopPropagation();
@@ -1569,7 +1569,7 @@
       if(SC.at !== from) return;
       var nextOpen = -1;
       for(var i = from + 1; i < SC.steps.length; i++){ if(SC.steps[i] === "done" || !answerOf(SC.steps[i])){ nextOpen = i; break; } }
-      if(nextOpen > 0) go(nextOpen);
+      if(nextOpen > 0) go(nextOpen, { auto: true });
     }, opts.wait || 1600);
   }
   function paintDone(){

@@ -106,7 +106,7 @@
   .bar-info{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline;}
   .bar-info p{margin:0;font-size:.875rem;line-height:1.4;color:var(--muted);}
   .bar-count{font-weight:700;}
-  .bar-msg.err{color:var(--red);}
+  .bar-msg.err{color:var(--red);text-wrap:pretty;}
   .bar.away{transform:none;pointer-events:auto;}
   .bar button,.slides-action button,.wp-actions button,.sc-decide button{min-height:48px;font-size:1rem;font-weight:800;border-radius:var(--radius);padding:12px 16px;border:1px solid transparent;flex:1;transition:background .15s ease,border-color .15s ease,opacity .15s ease;}
   .approve{background:var(--navy);color:#fff;border-color:var(--navy) !important;}
@@ -114,12 +114,12 @@
   .hold,.skip{background:#fff;color:var(--ink);border-color:var(--line) !important;flex:0 0 auto !important;padding-left:18px !important;padding-right:18px !important;}
   .hold:hover,.skip:hover{border-color:var(--line-strong) !important;}
   button:disabled{opacity:.55;cursor:default;}
-  .result{display:flex;gap:14px;align-items:flex-start;padding:16px 18px;background:#fff;border:1px solid var(--line);border-radius:var(--radius);margin-top:16px;max-width:680px;animation:scrise .28s ease both;}
-  .result .icon{width:36px;height:36px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:1.05rem;font-weight:800;}
+  .result{display:grid;grid-template-columns:36px minmax(0,1fr);column-gap:14px;align-items:start;padding:16px 18px;background:#fff;border:1px solid var(--line);border-radius:var(--radius);margin-top:16px;max-width:680px;animation:scrise .28s ease both;}
+  .result .icon{grid-row:1 / span 2;width:36px;height:36px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:1.05rem;font-weight:800;}
   .result.approved .icon{background:var(--green-soft);color:var(--green);}
   .result.held .icon,.result.revised .icon{background:#F1F3F8;color:var(--muted);}
-  .result h2{font-family:var(--font-head);font-size:1.1rem;color:var(--navy);margin:2px 0 2px;}
-  .result p{font-size:.94rem;color:var(--muted);margin:0;line-height:1.5;}
+  .result h2{grid-column:2;font-family:var(--font-head);font-size:1.1rem;line-height:1.3;color:var(--navy);margin:5px 0 3px;}
+  .result p{grid-column:2;font-size:.94rem;color:var(--muted);margin:0;line-height:1.5;text-wrap:pretty;}
   @keyframes scrise{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
 
   /* FEA-MWTKOVXP: the rows laid over the gaps in the email (unchanged in what they do) */
@@ -494,13 +494,15 @@
     stage.querySelector(".loading").textContent = text;
   }
   function result(kind, title, body){
+    var old = document.querySelector(".result"); // the same answer with a fresher count changes its words in place, without drawing the box again
+    if(old && old.className === "result " + kind && old.querySelector("h2").textContent === title){ old.querySelector("p").textContent = body; return; }
     var box = document.createElement("div");
     box.className = "result " + kind;
     var icon = document.createElement("div"); icon.className = "icon"; icon.textContent = kind === "approved" ? "✓" : "⏸";
     var h = document.createElement("h2"); h.textContent = title;
     var p = document.createElement("p"); p.textContent = body;
     box.appendChild(icon); box.appendChild(h); box.appendChild(p);
-    var old = document.querySelector(".result"); if(old) old.remove();
+    if(old) old.remove();
     stage.parentNode.insertBefore(box, note);
   }
 
@@ -517,6 +519,7 @@
     if(why === "html_not_allowed") return "Plain text only, please.";
     if(why === "bad_section_text") return "Keep it to this one section.";
     if(why === "rewrite_failed") return "The rewrite didn't come through. Try again.";
+    if(why === "already_sent") return "This already went out to your list, so there's nothing left to hold.";
     if(why === "already_sending") return "The newsletter is already going out, so it can't be changed now.";
     if(why === "revision_in_progress") return "A revision is in progress, so changes are paused. You'll get a fresh link once it's ready.";
     if(why === "rewrite_timeout" || why === "client_timeout") return "The rewrite took too long. Please try again.";
@@ -706,6 +709,8 @@
     opts = opts || {};
     if(SC.steps.length){ notesFromView(d); holFromView(d); }
     var keepTop = opts.stable && rowEls[opts.stable] ? rowEls[opts.stable].getBoundingClientRect().top : null;
+    // a read that could not say where the send is does not undo what the server already told this page
+    if(d.send_state == null && view && (view.send_state === "sending" || view.send_state === "finished")){ d.send_state = view.send_state; d.reached = view.reached; }
     view = d;
     sections = d.preview ? [] : (d.sections || []).slice().sort(function(a, b){ return a.index - b.index; });
     quote = !d.preview && d.quote ? d.quote : null;
@@ -970,9 +975,18 @@
 
   // ---- the bar: Approve & send, Hold this week, and a quiet count ----
   function busyAny(){ return Object.keys(ui).some(function(k){ return ui[k].mode === "busy"; }); }
+  // Where the send is, from the server's own count (the same one a hold is judged by): sending, finished, or neither of them.
+  function sending(){ return !!view && !view.preview && view.send_state === "sending"; }
+  function sentAll(){ return !!view && !view.preview && view.send_state === "finished"; }
+  function stopped(){ return !!view && !!view.held && (sending() || sentAll()); } // held after people already had it
+  function people(){ var n = view && view.reached || 0; return n === 1 ? "1 person" : n.toLocaleString("en-US") + " people"; }
+  function have(){ return people() + (view && view.reached === 1 ? " has it" : " have it"); }
   // the line under the title says where the newsletter stands, so an approved issue never asks to be approved
   function paintSetup(d){
-    el("nlSetup").textContent = d.held ? "Held, so it isn't going out this week. This is how it reads."
+    el("nlSetup").textContent = stopped() ? "You stopped it partway. " + cap(people()) + " already got it. The rest of your list won't."
+      : d.held ? "Held, so it isn't going out this week. This is how it reads."
+      : d.signed_off && sentAll() ? "It's out. " + cap(have()) + ", exactly as it reads here."
+      : d.signed_off && sending() ? "It's going out now. " + cap(have()) + " so far, exactly as it reads here."
       : d.signed_off ? (d.can_edit === false ? "Approved and on its way. This is exactly what your list gets." : "Approved for Tuesday, exactly as it reads here. You can still change it or hold it.")
       : "Exactly as it goes to your list Tuesday. Give it a read, then approve it.";
   }
@@ -981,17 +995,18 @@
     var d = view; if(!d) return;
     var pill = el("statuspill"), approve = el("approveBtn"), hold = el("holdBtn");
     if(nlStuck()){ pill.textContent = d.revision_in_progress ? "New version coming" : "Not ready"; pill.className = "pill"; if(SC.steps.length) paintRail(); return; }
-    paintSetup(d);
+    paintSetup(d); paintNote(d);
     var busy = busyAny();
     approve.disabled = busy; hold.disabled = busy;
-    approve.textContent = SC.steps.length > 1 ? "✓ Approve the newsletter" : "✓ Approve everything"; hold.textContent = "Hold this week";
+    approve.textContent = SC.steps.length > 1 ? "✓ Approve the newsletter" : "✓ Approve everything"; hold.textContent = sending() ? "Stop the rest" : "Hold this week";
+    hold.classList.toggle("hide", sentAll() || stopped()); // nothing left to stop
     if(d.signed_off){
-      pill.textContent = d.can_edit === false ? "Approved. On its way" : "Approved. Sends Tuesday"; pill.className = "pill ok";
+      pill.textContent = sentAll() ? "Sent" : sending() ? "Going out now" : d.can_edit === false ? "Approved. On its way" : "Approved. Sends Tuesday"; pill.className = "pill ok";
       var to = nextStop();
       approve.textContent = to < 0 ? "✓ Approved" : SC.steps[to] === "done" ? "See your summary →" : "Next: " + LABEL[SC.steps[to]] + " →"; approve.disabled = busy || to < 0;
     } else if(d.held){
-      pill.textContent = "Held. Not sending this week"; pill.className = "pill";
-      hold.disabled = true; approve.textContent = "✓ Send it after all";
+      pill.textContent = stopped() ? "Stopped partway" : "Held. Not sending this week"; pill.className = "pill";
+      hold.disabled = true; approve.textContent = stopped() ? "✓ Send it to the rest" : "✓ Send it after all";
     } else {
       pill.textContent = "Waiting on your sign-off"; pill.className = "pill";
     }
@@ -1037,10 +1052,12 @@
     }
     barError = "";
     applyView(d);
-    if(!d.preview) note.textContent = canEdit() ? "This is the email exactly as it goes out." : (d.can_edit === false ? "This issue is being sent, so it can't be changed now. This is the email exactly as it goes out." : NOTE);
     note.classList.remove("hide");
     bar.classList.remove("hide");
     paintBar();
+  }
+  function paintNote(d){
+    if(!d.preview) note.textContent = canEdit() ? "This is the email exactly as it goes out." : (sentAll() || stopped() ? "This is the email exactly as it went out." : d.can_edit === false ? "This issue is being sent, so it can't be changed now. This is the email exactly as it goes out." : NOTE);
   }
 
   // ---- FEA-MVZP96SV: the Instagram slides. Their own decision: nothing here reads or changes the newsletter's state. ----
@@ -1109,7 +1126,9 @@
       }, delays[i]);
     })();
   }
+  var slidesNow = null; // the approved slides as last heard, from the page's load or from a tap on this visit
   function showApproved(s){
+    slidesNow = s;
     watchPosting(s);
     var t = postingText(s);
     approveSlides.classList.add("hide");
@@ -1386,6 +1405,8 @@
     if(key === "workpost") return a === "yes" ? "Approved" : a === "no" ? (wpState && wpState.state === "skipped" ? "Skipped" : "Not posting") : "";
     if(key === "points") return a === "yes" ? "Approved" : a === "no" ? "Skipped" : "";
     if(key === "holiday") return a === "yes" ? "Approved" : a === "no" ? "Not this year" : "";
+    if(key === "newsletter" && a === "yes" && sentAll()) return "Sent";
+    if(key === "newsletter" && a === "no" && stopped()) return "Stopped";
     return a === "yes" ? "Approved" : a === "no" ? "Held" : "";
   }
   function sayFor(key){
@@ -1397,7 +1418,7 @@
       var hr = new Date().getHours(), part = hr < 12 ? "Morning" : hr < 17 ? "Afternoon" : "Evening";
       var hi = SC.first ? part + ", " + SC.first + ". " : part + ". ";
       if(nl || nlStuck()){
-        var stands = nl === "yes" ? "Your newsletter is approved. " : nl === "no" ? "Your newsletter is on hold. " : view.revision_in_progress ? "Your newsletter is being rewritten. You'll get a fresh link. " : "Your newsletter didn't load, and nothing sends until it's fixed. ";
+        var stands = nl === "yes" ? (sentAll() ? "Your newsletter is out. " : sending() ? "Your newsletter is going out now. " : "Your newsletter is approved. ") : nl === "no" ? (stopped() ? "Your newsletter was stopped partway. " : "Your newsletter is on hold. ") : view.revision_in_progress ? "Your newsletter is being rewritten. You'll get a fresh link. " : "Your newsletter didn't load, and nothing sends until it's fixed. ";
         if(!n) return hi + stands + "Nothing else needs you.";
         return hi + stands + (n === 1 ? "Your " + thing(openKeys[0]) + (openKeys[0] === "slides" || openKeys[0] === "points" ? " still need" : " still needs") + " your answer." : cap(NUMW[n] || String(n)) + " things still need your answer.");
       }
@@ -1415,7 +1436,7 @@
   }
   // "Newsletter approved. Holiday note approved. Instagram slides still open."
   function recap(){
-    var said = { "Approved": "approved", "Held": "on hold", "Skipped": "skipped", "Not posting": "not posting", "Not this year": "skipped this year" };
+    var said = { "Approved": "approved", "Sent": "sent", "Held": "on hold", "Stopped": "stopped partway", "Skipped": "skipped", "Not posting": "not posting", "Not this year": "skipped this year" };
     return SC.steps.filter(function(k){ return k !== "done"; }).map(function(k){
       var a = answerOf(k);
       return LABEL[k] + " " + (a ? said[stateWord(k, a)] : waits(k) ? "still open" : view && view.revision_in_progress ? "being rewritten" : "didn't load") + ".";
@@ -1515,8 +1536,8 @@
       // an approved Instagram card says what its own status line says (it may be on hold with the newsletter, or not switched on)
       var igSaid = key === "slides" ? slidesStatus.textContent : key === "workpost" ? wpStatus.textContent : "";
       var then = key === "holiday" ? (a === "yes" ? "Goes out as you, " + holDates() + "." : a === "no" ? "Not going out this year." : "Won't go out without your yes.")
-        : a === "yes" ? (key === "points" ? "Goes out as you." : key === "newsletter" ? (view && view.can_edit === false ? "On its way to your list." : "Goes out Tuesday.") : igSaid.replace(/^(Slides approved|Approved)( \(you approved it by text\))?\.\s*/, "") || "Approved.")
-        : a === "no" ? (key === "points" ? cap(asstName()) + " sends them, like always." : key === "newsletter" ? "Not going out this week." : "Not posting this week.")
+        : a === "yes" ? (key === "points" ? "Goes out as you." : key === "newsletter" ? (sentAll() ? cap(have()) + "." : sending() ? "Going out now. " + cap(have()) + " so far." : view && view.can_edit === false ? "On its way to your list." : "Goes out Tuesday.") : igSaid.replace(/^(Slides approved|Approved)( \(you approved it by text\))?\.\s*/, "") || "Approved.")
+        : a === "no" ? (key === "points" ? cap(asstName()) + " sends them, like always." : key === "newsletter" ? (stopped() ? cap(people()) + " got it before you stopped it." : "Not going out this week.") : "Not posting this week.")
         : key === "newsletter" ? (nlStuck() ? (view.revision_in_progress ? "Being rewritten. A fresh link comes when it's ready." : "Didn't load. Nothing sends until it's fixed.") : "Goes out Tuesday on its own.") : key === "points" ? cap(asstName()) + " sends them, like always." : "Won't post without your yes.";
       t.appendChild(mk("b", null, title)); t.appendChild(mk("span", null, LABEL[key] + ". " + then)); li.appendChild(t);
       var word = a ? stateWord(key, a) : waits(key) ? "Not answered" : (view && view.revision_in_progress ? "Being rewritten" : "Didn't load");
@@ -1852,17 +1873,24 @@
       if(!(r1.d && r1.d.ok)){ fail(r1); return; }
       return api({ action: "approve_issue" }, 30000).then(function(res){
         if(!(res.d && res.d.ok)){ if(withQuote && r1.d.view) applyView(r1.d.view); fail(res); return; }
-        var v = res.d.view || r1.d.view;
+        var resumed = stopped(), v = res.d.view || r1.d.view; // read before the new view: was this a send stopped partway?
         if(v) applyView(v);
         view.signed_off = true; view.held = false;
         sections.forEach(function(s){ s.signed_off = true; }); // the parts read as approved too, with no extra trip to the server
         renderRows(); paintBar();
-        result("approved", "Approved", "It goes out Tuesday. A copy is on its way to your inbox too." + (quote && quote.state !== "approved" ? " The quote is not in it." : ""));
+        result("approved", "Approved", (resumed ? "It's going out again, to everyone who didn't get it yet." : "It goes out Tuesday. A copy is on its way to your inbox too.") + (quote && quote.state !== "approved" ? " The quote is not in it." : ""));
         refreshSlides();
         answered("newsletter");
       });
     });
   });
+  // What a hold did, said from where the send was: nothing goes out, or who already got it.
+  // Slides follow an email that has gone out, and stopping it partway does not bring it back, so approved slides still go up.
+  function slidesStill(){ var s = slidesNow; return s && (s.posting === "planned" || s.posting === "scheduled") ? " Your approved Instagram slides still go up." : ""; }
+  function sayHeld(){
+    if(stopped()) result("held", "Stopped", cap(people()) + " already got it. The rest of your list won't." + slidesStill() + " Changed your mind? Tap Send it to the rest.");
+    else result("held", "Held", "Nothing goes out this week. Changed your mind? Tap Send it after all.");
+  }
   el("holdBtn").addEventListener("click", function(){
     var b = this;
     if(preview){
@@ -1885,14 +1913,17 @@
     api({ action: "hold" }, 30000).then(function(res){
       if(res.d && res.d.ok){
         if(res.d.view) applyView(res.d.view);
+        if(res.d.send_state){ view.send_state = res.d.send_state; view.reached = res.d.reached; } // what the hold itself found, however old this page is
         view.held = true; view.signed_off = false;
         paintBar();
-        result("held", "Held", "Nothing goes out this week. Changed your mind? Tap Send it after all.");
+        sayHeld();
         refreshSlides();
         answered("newsletter");
-        if(!res.d.view) reload().catch(function(){});
+        if(!res.d.view) reload().then(function(){ if(view && view.held && document.querySelector(".result.held")) sayHeld(); }).catch(function(){}); // a round that was just leaving is in the fresh count
       } else {
-        barError = errText(res); paintBar();
+        var why = errText(res); barError = why; paintBar();
+        // everyone already has it: show the page as it stands now, and keep the sentence that answers the tap
+        if(res.d && res.d.error === "already_sent") reload().then(function(){ barError = why; paintBar(); }).catch(function(){});
       }
     });
   });

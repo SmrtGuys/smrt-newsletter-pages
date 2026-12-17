@@ -244,6 +244,24 @@
   .hol-reset{justify-self:start;}
   .hol-acts button{min-height:48px;font-size:1rem;font-weight:800;border-radius:var(--radius);padding:12px 16px;border:1px solid transparent;flex:1;}
 
+  /* ---- FEA-MXQTQIQI: the week's events list for the valley (only on the page of the person who approves it) ---- */
+  .evl{list-style:none;margin:22px 0 0;padding:0;max-width:680px;border:1px solid var(--line);border-radius:var(--radius);background:#fff;overflow:hidden;}
+  .ev{padding:14px 18px;border-bottom:1px solid var(--line);}
+  .ev:last-child{border-bottom:0;}
+  .ev-top{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;}
+  .ev-t{font-family:var(--font-head);color:var(--navy);font-size:1.04rem;line-height:1.3;font-weight:700;overflow-wrap:anywhere;}
+  .ev-tag{flex:none;padding:2px 9px;border-radius:999px;font-size:.72rem;font-weight:800;white-space:nowrap;background:var(--red-soft);color:var(--red);}
+  .ev-tag.kept{background:var(--green-soft);color:var(--green);}
+  .ev-tag.up{background:#F1F3F8;color:var(--muted);}
+  .ev-when{margin:4px 0 0;font-size:.9rem;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
+  .ev-blurb{margin:4px 0 0;font-size:.93rem;line-height:1.5;color:var(--muted);max-width:60ch;text-wrap:pretty;}
+  .ev-src{display:inline-flex;align-items:center;min-height:44px;margin:0 0 -10px;font-size:.84rem;font-weight:700;color:var(--navy);text-underline-offset:2px;overflow-wrap:anywhere;}
+  .ev-off{margin:18px 0 0;max-width:680px;padding:12px 14px;background:#F8F9FC;border:1px solid var(--line);border-radius:var(--radius);}
+  .ev-off b{display:block;font-size:.84rem;color:var(--ink);margin:0 0 4px;}
+  .ev-off ul{margin:0;padding:0 0 0 18px;font-size:.9rem;line-height:1.5;color:var(--muted);}
+  .ev-msg{color:var(--red);font-weight:700;}
+  .ev-msg:empty{display:none;}
+
   /* ---- done ---- */
   .sum{list-style:none;margin:22px 0 0;padding:0;max-width:680px;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;}
   .sum li{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 16px;border-bottom:1px solid var(--line);background:#fff;cursor:pointer;}
@@ -421,6 +439,21 @@
             <p id="wpMsg" class="slides-msg" role="status"></p>
           </div>
         </section>
+      </section>
+
+      <section class="sc-step" data-step="events" aria-labelledby="evTitle">
+        <p class="eyebrow">What's happening</p>
+        <h1 class="sc-h" id="evTitle" tabindex="-1">This week's events.</h1>
+        <p class="setup" id="evSetup"></p>
+        <div class="ev-off hide" id="evOff"><b>Coming off when you approve</b><ul id="evOffList"></ul></div>
+        <ol class="evl" id="evList"></ol>
+        <div class="sc-decide" id="evDecide">
+          <button class="approve" id="evYes" type="button">Approve these events</button>
+          <!-- in the sticky bar, so a phone shows it under the button it is about -->
+          <p id="evMsg" class="sc-fine ev-msg" role="status"></p>
+          <p class="sc-fine" id="evFine">Skip it and your current list stays up. Nothing changes without your yes.</p>
+        </div>
+        <div id="evState" class="sc-state hide" role="status"></div>
       </section>
 
       <section class="sc-step" data-step="done" aria-labelledby="doneTitle">
@@ -1405,7 +1438,7 @@
   var SC = { steps: [], at: 0, d: null, asst: "", first: "", answeredAt: {}, timer: 0 };
   var stepEls = {};
   Array.prototype.forEach.call(document.querySelectorAll(".sc-step"), function(n){ stepEls[n.getAttribute("data-step")] = n; });
-  var LABEL = { newsletter: "Newsletter", points: "Talking points", holiday: "Holiday note", slides: "Instagram slides", workpost: "Monday post", done: "Done" };
+  var LABEL = { newsletter: "Newsletter", points: "Talking points", holiday: "Holiday note", slides: "Instagram slides", workpost: "Monday post", events: "Events", done: "Done" };
   var NUMW = ["no", "one", "two", "three", "four", "five", "six"];
   function initials(name){
     var w = String(name || "").trim().split(/\s+/).filter(Boolean);
@@ -1441,6 +1474,11 @@
       var h = SC.hol; if(!h) return "";
       return h.answer === "approved" ? "yes" : h.answer === "skipped" ? "no" : "";
     }
+    if(key === "events"){
+      // no stored "no": a draft can only be approved, or stop being one (the list was changed by hand after it was made)
+      var ev = SC.ev; if(!ev) return "";
+      return ev.state === "approved" ? "yes" : ev.state === "changed" ? "no" : "";
+    }
     return "";
   }
   var wpState = null;
@@ -1448,6 +1486,7 @@
     if(key === "workpost") return a === "yes" ? "Approved" : a === "no" ? (wpState && wpState.state === "skipped" ? "Skipped" : "Not posting") : "";
     if(key === "points") return a === "yes" ? "Approved" : a === "no" ? "Skipped" : "";
     if(key === "holiday") return a === "yes" ? "Approved" : a === "no" ? "Not this year" : "";
+    if(key === "events") return a === "yes" ? "Approved" : a === "no" ? "Can't go up" : "";
     if(key === "newsletter" && a === "yes" && sentAll()) return "Sent";
     if(key === "newsletter" && a === "no" && stopped()) return "Stopped";
     return a === "yes" ? "Approved" : a === "no" ? "Held" : "";
@@ -1471,6 +1510,10 @@
     if(key === "holiday" && answerOf("holiday")) return answerOf("holiday") === "yes" ? "Your holiday note is approved. You can still change your answer." : "No holiday note this year. You can still change your answer.";
     if(key === "holiday") return "New this week: a holiday hello to your past clients, from you. Change any words you like. Nothing goes out without your yes.";
     if(key === "slides") return answerOf("slides") === "yes" ? "Your slides are approved. Nothing to do here." : "Your slides for the week. Nothing posts without your yes.";
+    if(key === "events"){
+      var ea = answerOf("events");
+      return ea === "yes" ? "This week's events are approved. Nothing to do here." : ea === "no" ? "This draft can't go up. Next Monday's starts from your list." : "This week's events for " + evArea() + ", from the organizers' own calendars. Look them over before they go on every agent's page.";
+    }
     if(key === "workpost"){
       var wa = answerOf("workpost");
       return wa === "yes" ? "You approved this one. Nothing to do here." : wa === "no" ? (wpState && (wpState.state === "too_late" || wpState.state === "skipped") ? "Nothing to do here. A new one comes next Monday." : "This one can't go up right now.") : "Last week's numbers, ready for Instagram today. It only goes up if you approve it.";
@@ -1479,20 +1522,20 @@
   }
   // "Newsletter approved. Holiday note approved. Instagram slides still open."
   function recap(){
-    var said = { "Approved": "approved", "Sent": "sent", "Held": "on hold", "Stopped": "stopped partway", "Skipped": "skipped", "Not posting": "not posting", "Not this year": "skipped this year" };
+    var said = { "Approved": "approved", "Sent": "sent", "Held": "on hold", "Stopped": "stopped partway", "Skipped": "skipped", "Not posting": "not posting", "Not this year": "skipped this year", "Can't go up": "can't go up" };
     return SC.steps.filter(function(k){ return k !== "done"; }).map(function(k){
       var a = answerOf(k);
       return LABEL[k] + " " + (a ? said[stateWord(k, a)] : waits(k) ? "still open" : view && view.revision_in_progress ? "being rewritten" : "didn't load") + ".";
     }).join(" ");
   }
-  function thing(k){ return k === "points" ? "talking points" : k === "holiday" ? "holiday note" : k === "slides" ? "Instagram slides" : k === "workpost" ? "Monday post" : "newsletter"; }
+  function thing(k){ return k === "points" ? "talking points" : k === "holiday" ? "holiday note" : k === "slides" ? "Instagram slides" : k === "workpost" ? "Monday post" : k === "events" ? "events list" : "newsletter"; }
   // The cards after the newsletter that still wait on an answer, in one sentence for the newsletter's own bar.
   function laterText(){
     var names = SC.steps.filter(function(k){ return k !== "newsletter" && k !== "done" && !answerOf(k); }).map(thing);
     if(!names.length) return "";
     var list = names.length === 1 ? names[0] : names.slice(0, -1).join(", ") + " and " + names[names.length - 1];
     if(names.length > 1) return "Your " + list + " come next, each with its own yes.";
-    return names[0] === "Monday post" || names[0] === "holiday note" ? "Your " + names[0] + " comes next, with its own yes." : "Your " + list + " come next, with their own yes.";
+    return names[0] === "Monday post" || names[0] === "holiday note" || names[0] === "events list" ? "Your " + names[0] + " comes next, with its own yes." : "Your " + list + " come next, with their own yes.";
   }
   function paintRail(){
     var nav = el("scSteps"), had = document.activeElement && document.activeElement.parentNode === nav ? Array.prototype.indexOf.call(nav.children, document.activeElement) : -1;
@@ -1551,7 +1594,7 @@
     paintRail();
     var from = SC.at;
     if(SC.steps[from] !== key || SC.steps.length < 2) return;
-    var said = key === "newsletter" ? document.querySelector(".result") : key === "slides" ? slidesStatus : key === "workpost" ? wpStatus : key === "holiday" ? el("holState") : el("ptState");
+    var said = key === "newsletter" ? document.querySelector(".result") : key === "slides" ? slidesStatus : key === "workpost" ? wpStatus : key === "holiday" ? el("holState") : key === "events" ? el("evState") : el("ptState");
     if(said && said.scrollIntoView){ try { said.scrollIntoView({ block: "center", behavior: reduceMotion ? "auto" : "smooth" }); } catch(e){} }
     if(SC.timer) clearTimeout(SC.timer);
     if(opts.stay){ SC.timer = 0; return; }
@@ -1584,10 +1627,12 @@
       var title = key === "newsletter" ? (view && view.subject_line) || "This week's issue"
         : key === "points" ? (SC.notes ? SC.notes.notes.map(function(x){ return x.subject; }).join(" · ") : "This week's notes")
         : key === "holiday" ? (SC.hol ? SC.hol.subject : "Your holiday note")
+        : key === "events" ? "This week's events" + (SC.ev && SC.ev.area_name ? " for " + SC.ev.area_name : "")
         : key === "slides" ? "This week's slides" : "Last week's numbers";
       // an approved Instagram card says what its own status line says (it may be on hold with the newsletter, or not switched on)
       var igSaid = key === "slides" ? slidesStatus.textContent : key === "workpost" ? wpStatus.textContent : "";
       var then = key === "holiday" ? (a === "yes" ? "Goes out as you, " + holDates() + "." : a === "no" ? "Not going out this year." : "Won't go out without your yes.")
+        : key === "events" ? (a === "yes" ? "On every What's happening page in " + evArea() + "." : a === "no" ? "Your list was changed by hand, so this draft can't go up." : "Your current list stays up until you approve.")
         : a === "yes" ? (key === "points" ? "Goes out as you." : key === "newsletter" ? (sentAll() ? cap(have()) + "." : sending() ? "Going out now. " + cap(have()) + " so far." : view && view.can_edit === false ? "On its way to your list." : "Goes out Tuesday.") : igSaid.replace(/^(Slides approved|Approved)( \(you approved it by text\))?\.\s*/, "") || "Approved.")
         : a === "no" ? (key === "points" ? cap(asstName()) + " sends them, like always." : key === "newsletter" ? (stopped() ? cap(people()) + " got it before you stopped it." : "Not going out this week.") : "Not posting this week.")
         : key === "newsletter" ? (nlStuck() ? (view.revision_in_progress ? "Being rewritten. A fresh link comes when it's ready." : "Didn't load. Nothing sends until it's fixed.") : "Goes out Tuesday on its own.") : key === "points" ? cap(asstName()) + " sends them, like always." : "Won't post without your yes.";
@@ -1816,6 +1861,104 @@
       function(){ SC.holEditing = false; SC.holChanging = false; SC.holDraft = null; el("holReset").classList.add("hide"); holShowFix(null); paintHoliday(); holFocusAfter(); answered("holiday"); });
   });
 
+  // ---- FEA-MXQTQIQI: the week's events list for the valley ----
+  // area_events from the server: {run, week, area_name, state: waiting|approved|changed, approved_by, approved_at, events: [{title, dates, show_until,
+  //   time, place, town, blurb, source, url, mark: kept|up|null}], coming_off: [title], calendars: {read, total}|null}. Only approve: a draft nobody
+  //   approves leaves the list as it is. "changed": the list was changed by hand after the draft was made, so the server will not take it.
+  //   Waiting and changed show the draft; approved shows the list as it is up now.
+  function evArea(){ return SC.ev && SC.ev.area_name ? SC.ev.area_name : "your area"; }
+  function evDay(iso){
+    var p = String(iso || "").split("-"); if(p.length < 3 || !MONTHS[+p[1] - 1]) return "";
+    return MONTHS[+p[1] - 1].slice(0, 3) + " " + (+p[2]);
+  }
+  function evRange(r){
+    var ab = String(r).split("/"), a = ab[0], b = ab[1];
+    if(!a) return "Through " + evDay(b); // "/2027-01-19": on now, until then
+    if(!b || b === a) return evDay(a);
+    var pa = a.split("-"), pb = b.split("-");
+    return evDay(a) + (pa[0] === pb[0] && pa[1] === pb[1] ? " to " + (+pb[2]) : " to " + evDay(b));
+  }
+  // "Dec 19 to 24, Dec 26 to 31 · 10 AM · Zoo Boise, Boise"; more than three runs of dates name the first three and count the rest
+  function evWhen(e){
+    var when = e.show_until ? "Through " + evDay(e.show_until) : "";
+    if(e.dates){
+      var parts = String(e.dates).split(",").filter(Boolean).map(evRange);
+      when = parts.length > 3 ? parts.slice(0, 3).join(", ") + " and " + (parts.length - 3) + " more dates" : parts.join(", ");
+    }
+    var place = String(e.place || "") + (e.town && String(e.place || "").indexOf(e.town) < 0 ? ", " + e.town : "");
+    return [when, e.time, place].filter(Boolean).join(" · ");
+  }
+  // the database only stores https links; anything else is left unlinked rather than trusted
+  function evSafeUrl(u){ return /^https:\/\/[^\s"<>\\]+$/.test(String(u || "")) ? String(u) : ""; }
+  function paintEvents(){
+    var v = SC.ev; if(!v) return;
+    var n = v.events.length, cal = v.calendars, state = v.state;
+    var where = v.area_name || "your area", ev1 = n === 1 ? " event" : " events";
+    el("evSetup").textContent = state === "approved"
+      ? n + ev1 + (n === 1 ? " is" : " are") + " up on every What's happening page in " + where + "."
+      : n + ev1 + " for " + where + (cal && cal.total ? ", picked from " + cal.read + " of " + cal.total + " organizers' calendars" : "") + "."
+        + (state === "waiting" ? " Once you approve, they go on every agent's What's happening page." : " Your list was changed by hand after this draft was made, so this draft can't go up.")
+        + (state === "waiting" && v.held ? " Your list was set by hand this past week. Approving replaces it with this one." : "");
+    var list = el("evList"); list.textContent = "";
+    v.events.forEach(function(e){
+      var li = mk("li", "ev"), top = mk("div", "ev-top");
+      top.appendChild(mk("span", "ev-t", e.title));
+      if(e.mark === "kept") top.appendChild(mk("span", "ev-tag kept", "Kept until it's over"));
+      if(e.mark === "up") top.appendChild(mk("span", "ev-tag up", "Already up"));
+      li.appendChild(top);
+      li.appendChild(mk("p", "ev-when", evWhen(e)));
+      li.appendChild(mk("p", "ev-blurb", e.blurb));
+      var u = evSafeUrl(e.url);
+      if(u){ var a = mk("a", "ev-src", e.source + "'s page"); a.href = u; a.target = "_blank"; a.rel = "noopener noreferrer"; li.appendChild(a); }
+      list.appendChild(li);
+    });
+    var waiting = state === "waiting", off = waiting && Array.isArray(v.coming_off) ? v.coming_off : [];
+    var ul = el("evOffList"); ul.textContent = "";
+    off.forEach(function(t){ ul.appendChild(mk("li", null, t)); });
+    el("evOff").classList.toggle("hide", !off.length);
+    el("evDecide").classList.toggle("hide", !waiting);
+    var a = answerOf("events"), st = el("evState");
+    st.className = "sc-state " + (a === "yes" ? "yes" : "no") + (waiting ? " hide" : "");
+    st.textContent = a === "yes" ? "Approved. Every What's happening page in " + evArea() + " shows these."
+      : a === "no" ? "Your list was changed by hand after this draft was made, so this one can't go up. Next Monday's draft starts from your list." : "";
+  }
+  // What a refused yes means, from the card the server sends back with it (null when there is no draft to show any more).
+  // Returns the words for under the button, and whether the button should go (nothing more to try from this link).
+  function evRefused(res, fresh, before){
+    var d = res.d || {};
+    if(res.status === 410 || d.error === "expired") return { say: "This link has expired.", over: true };
+    if(d.error === "client_timeout" || d.error === "network") return { say: "Couldn't reach the server. Please try again.", over: false };
+    if(fresh){
+      if(fresh.state !== "waiting") return { say: "", over: true }; // approved elsewhere, or changed by hand: the card itself now says so
+      if(fresh.run !== before) return { say: "A newer draft came in. This is it; take a look before you approve.", over: false };
+      if(d.error === "event_check") return { say: "One of these events didn't pass the final check, so nothing changed. Your current list stays up.", over: false };
+      return { say: "Couldn't save that. Please try again.", over: false };
+    }
+    if(d.error === "event_check") return { say: "One of these events didn't pass the final check, so nothing changed. Your current list stays up.", over: false };
+    if(["stale", "newer_run", "too_old", "not_waiting", "no_card", "not_found"].indexOf(d.error) >= 0) return { say: "This draft can't be approved any more. Next Monday's comes on its own.", over: true };
+    return { say: "Couldn't save that. Please try again.", over: false };
+  }
+  el("evYes").addEventListener("click", function(){
+    var v = SC.ev; if(!v) return;
+    var b = this, label = b.textContent, msg = el("evMsg"), before = v.run;
+    b.disabled = true; b.textContent = "Approving…"; msg.textContent = "";
+    api({ action: "events_approve", run: v.run }, 30000).then(function(res){
+      var d = res.d || {}, fresh = d.area_events && Array.isArray(d.area_events.events) && d.area_events.events.length ? d.area_events : null;
+      b.disabled = false; b.textContent = label;
+      if(fresh) SC.ev = fresh;
+      else if(d.ok){
+        // the server took the yes but could not read the card back: what went up is this draft, so show it as approved
+        SC.ev.state = "approved"; SC.ev.held = false; SC.ev.coming_off = []; SC.ev.calendars = null;
+        SC.ev.events.forEach(function(e){ if(e.mark === "up") e.mark = null; });
+      }
+      paintEvents(); paintRail();
+      if(d.ok || (fresh && fresh.state === "approved")){ try { el("evTitle").focus({ preventScroll: true }); } catch(e){} answered("events"); return; }
+      var r = evRefused(res, fresh, before);
+      msg.textContent = r.say;
+      b.classList.toggle("hide", r.over); el("evFine").classList.toggle("hide", r.over);
+    });
+  });
+
   // Which cards there are, from the first answer. Run once, after the blocks above have drawn themselves.
   function build(d){
     SC.d = d;
@@ -1835,6 +1978,8 @@
       steps.push("workpost");
       if(!(d.work_post && d.work_post.slides && d.work_post.slides.length === 2)) el("workpostTitle").textContent = "Last week's numbers.";
     }
+    // FEA-MXQTQIQI: the week's events list, sent only to the account that approves it
+    if(!d.preview && d.area_events && Array.isArray(d.area_events.events) && d.area_events.events.length){ SC.ev = d.area_events; steps.push("events"); paintEvents(); }
     if(steps.length > 1) steps.push("done");
     SC.steps = steps;
     if(preview){
@@ -1846,7 +1991,8 @@
       ini = initials(preview.agent_name) || "\u2713"; el("scAv").textContent = ini; el("scAvM").textContent = ini;
     }
     // OPE-MXNPPY0I: the older page's holiday notice links straight to this card
-    var startAt = location.hash === "#holiday" ? steps.indexOf("holiday") : -1;
+    // FEA-MXQTQIQI: and #events opens on the events list
+    var startAt = location.hash === "#holiday" ? steps.indexOf("holiday") : location.hash === "#events" ? steps.indexOf("events") : -1;
     go(startAt > 0 ? startAt : 0, { quiet: true });
     paintBar();
   }

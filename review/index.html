@@ -553,7 +553,8 @@
     if(why === "quote_not_from_story") return "That line isn't in the newsletter. Pick a line from it, or type your own words.";
     if(why === "quote_length") return "That quote is too long or too short. Please adjust it.";
     if(why === "html_not_allowed") return "Plain text only, please.";
-    if(why === "bad_section_text") return "Keep it to this one section.";
+    if(why === "bad_section_text") return "Keep it to this one part.";
+    if(why === "too_long") return "That's too long for this spot. Please shorten it.";
     if(why === "rewrite_failed") return "The rewrite didn't come through. Try again.";
     if(why === "already_sent") return "This already went out to your list, so there's nothing left to hold.";
     if(why === "already_sending") return "The newsletter is already going out, so it can't be changed now.";
@@ -595,6 +596,8 @@
   function uiOf(k){ return ui[k] || (ui[k] = { mode: null, edit: "note", note: "", own: null, err: "", reload: false, saving: false, changed: false }); }
   function secOf(i){ for(var j = 0; j < sections.length; j++) if(sections[j].index === i) return sections[j]; return null; }
   function secTitle(i){ var s = secOf(i); return s && s.title ? s.title : "the opening"; }
+  // BUG-MY7KO7H4: the headline (-2) and the paragraph under it (-1) are parts too, numbered up from the opening (0).
+  function nounOf(k){ return k === "q" ? "quote" : k === "s-2" ? "headline" : k === "s-1" ? "paragraph" : "section"; }
   function canEdit(){ return !!(view && !view.preview && view.can_edit && !view.revision_in_progress); }
   function parseKeys(html){
     var keys = [], pd;
@@ -607,13 +610,13 @@
   }
   function drawn(k){ return !!(ctx && ctx.keys.indexOf(k) >= 0); }
   // The rows, in reading order. A section with no body draws nothing, so its row (Change this only) follows the row before it. A quote that is
-  // not drawn in the email (not approved yet in this view, or left out) gets a row after the first section that is drawn.
+  // not drawn in the email (not approved yet in this view, or left out) gets a row after the first section of the story that is drawn.
   function controlKeys(){
     if(!ctx || !view || view.preview || view.revision_in_progress) return [];
     var L = [], qFall = quote && !drawn("q"), put = false;
     if(canEdit()) sections.forEach(function(s){
       var k = skey(s.index); L.push(k);
-      if(qFall && !put && drawn(k)){ L.push("q"); put = true; }
+      if(qFall && !put && s.index >= 0 && drawn(k)){ L.push("q"); put = true; }
     });
     if(quote && !put) L.push("q");
     return L;
@@ -639,7 +642,7 @@
     var sp = ctx.spacers[k];
     if(!sp){
       sp = ctx.doc.createElement("div"); sp.setAttribute("data-nl-gap", k);
-      sp.style.cssText = "display:block;margin:0;padding:0;border:0;font-size:0;line-height:0;height:0;";
+      sp.style.cssText = "display:block;margin:" + (k === "s-2" ? "10px" : "0") + " 0 0;padding:0;border:0;font-size:0;line-height:0;height:0;";
       ctx.spacers[k] = sp;
     }
     if(!sp.isConnected || sp.previousElementSibling !== anchor) anchor.after(sp);
@@ -752,7 +755,9 @@
     quote = !d.preview && d.quote ? d.quote : null;
     if(opts.preview && opts.preview.k && opts.preview.html){
       var ps = secOf(+opts.preview.k.slice(1));
-      if(ps && ps.pending) activePreview = { k: opts.preview.k, id: ps.pending.id, html: opts.preview.html, changed: opts.preview.changed !== false };
+      // the new version against the part as it stands: the server's text_changed says only that typed words were tidied, and read as "changed" it told
+      // owners every rewrite "came out the same as the original"
+      if(ps && ps.pending) activePreview = { k: opts.preview.k, id: ps.pending.id, html: opts.preview.html, changed: String(ps.pending.text || "").trim() !== String(ps.text || "").trim() };
     }
     var html = pickHtml(d);
     var decor = activePreview && activePreview.changed ? { k: activePreview.k, label: (secOf(+activePreview.k.slice(1)).pending.source === "owner") ? "Your words" : "New version" } : null;
@@ -851,12 +856,13 @@
   }
   function buildEdit(k, row){
     var u = uiOf(k), isQ = k === "q", own = u.edit === "own";
-    var noun = isQ ? "quote" : "section";
-    if(own && u.own == null){ var s0 = isQ ? null : secOf(+k.slice(1)); u.own = isQ ? (quote ? quote.text : "") : (s0 ? s0.text || "" : ""); }
+    var noun = nounOf(k);
+    // the words to start from are the ones on the screen: a new version still waiting, else the part as it stands
+    if(own && u.own == null){ var s0 = isQ ? null : secOf(+k.slice(1)); u.own = isQ ? (quote ? quote.text : "") : (s0 ? (s0.pending ? s0.pending.text : s0.text) || "" : ""); }
     var lab = mk("label", "nl-lab", own ? "Type the exact words you want for this " + noun : "What should change in this " + noun + "?");
     var ta = mk("textarea", "nl-ta"); ta.rows = own ? 6 : 3;
     ta.value = own ? u.own : u.note;
-    if(!own) ta.placeholder = isQ ? "For example: shorter, or say it more plainly" : "For example: shorter, or start with the rate news";
+    if(!own) ta.placeholder = isQ ? "For example: shorter, or say it more plainly" : k === "s-2" || k === "s-1" ? "For example: say it more plainly" : "For example: shorter, or start with the rate news";
     lab.appendChild(ta);
     var go = btn(own ? "Save my words" : "Rewrite this " + noun, "primary grow", function(){ startChange(k); }, !ta.value.trim());
     ta.addEventListener("input", function(){ if(own) u.own = ta.value; else u.note = ta.value; go.disabled = !ta.value.trim(); });
@@ -869,7 +875,7 @@
   }
   function buildBusy(k, row){
     var u = uiOf(k), isQ = k === "q";
-    var p = mk("p", "nl-busy", u.busyOwn ? "Saving your words…" : (isQ ? "Rewriting the quote, about 20 seconds" : "Rewriting this section, about 20 seconds"));
+    var p = mk("p", "nl-busy", u.busyOwn ? "Saving your words…" : (isQ ? "Rewriting the quote, about 20 seconds" : "Rewriting this " + nounOf(k) + ", about 20 seconds"));
     p.setAttribute("role", "status");
     var bar2 = mk("div", "nl-prog"); bar2.appendChild(mk("i"));
     row.appendChild(p); row.appendChild(bar2);
@@ -1000,7 +1006,7 @@
     var body = { action: action, proposal_id: s.pending.id };
     if(action === "section_accept" && u.confirmId != null && String(u.confirmId) === String(s.pending.id)) body.confirm_findings = true;
     api(body, 30000).then(function(res){
-      if(res.d.ok){ u.confirmId = null; done(k, res); }
+      if(res.d.ok){ u.confirmId = null; u.own = null; done(k, res); }
       else if(res.d.error === "needs_confirm"){
         // the writer's version has a finding: show it and ask again
         u.saving = false; u.err = ""; u.confirmId = s.pending.id;
@@ -1036,7 +1042,7 @@
       var d = res.d || {};
       if(d.ok){
         u.mode = null; u.saving = false; u.err = ""; u.edit = "note"; u.note = ""; u.own = null; u.changed = isQ;
-        if(d.view) applyView(d.view, { stable: k, preview: !isQ && d.preview_html ? { k: k, html: d.preview_html, changed: d.text_changed !== false } : null });
+        if(d.view) applyView(d.view, { stable: k, preview: !isQ && d.preview_html ? { k: k, html: d.preview_html } : null });
         else reload().catch(function(){});
         renderRow(k); reveal(k); paintBar();
       } else failed(k, res, "editing");

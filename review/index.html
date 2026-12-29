@@ -145,6 +145,7 @@
   @keyframes nlslide{0%{margin-left:-35%;}100%{margin-left:100%;}}
   .nl-new{margin:2px 0 4px;font-size:.66rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--red);}
   .nl-sub{margin:0 0 4px;font-size:.84rem;color:var(--muted);overflow-wrap:anywhere;}
+  .nl-back{margin:6px 0 8px;font-size:.92rem;overflow-wrap:anywhere;}
   .nl-prop{background:#fff;border:1px solid var(--line);border-left:3px solid var(--navy);border-radius:var(--radius);padding:10px 12px;margin:6px 0 2px;font-size:.95rem;}
   .nl-prop p{margin:0 0 8px;} .nl-prop p:last-child{margin:0;}
   .nl-prop h4{margin:0 0 6px;font-size:.95rem;}
@@ -182,6 +183,18 @@
   .caption-card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;margin:16px 0 0;max-width:680px;}
   .caption-card h3{font-size:.75rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 6px;}
   .caption-card p{font-size:.93rem;line-height:1.55;margin:0;white-space:pre-wrap;overflow-wrap:anywhere;color:#2b3345;}
+  /* FEA-MY8W8TF5: change one slide */
+  .slide-change{max-width:440px;margin:14px auto 0;background:#F8F9FC;border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;font-size:.9rem;line-height:1.45;color:var(--ink);}
+  .slide-change .nl-line{margin-top:8px;flex-wrap:wrap;} .slide-change .nl-line:first-child{margin-top:0;}
+  .slide-change .nl-lab + .nl-lab{margin-top:10px;}
+  .slide-change .left{float:right;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums;} .slide-change .left.over{color:var(--red);}
+  .slide-change .said{margin:2px 0 0;font-size:.95rem;overflow-wrap:anywhere;}
+  .slide.busy img{opacity:.55;transition:opacity .2s ease;}
+  .dot.busy::before{background:#fff;box-shadow:0 0 0 2px var(--red);}
+  .slide-change{scroll-margin:12px 0 190px;} .slides.editing .slide-change{scroll-margin-bottom:16px;}
+  .slide-change .nl-ta{font-weight:400;min-height:0;}
+  /* while they write, the approve bar stays at the end of the page: on a phone it would cover the box */
+  .slides.editing .slides-action{position:static;box-shadow:none;}
   .slides-action{max-width:680px;margin:20px 0 0;}
   .slides-action,.sc-decide{position:sticky;bottom:0;z-index:20;background:#fff;padding:12px 0 calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);box-shadow:0 -14px 18px -14px rgba(22,41,75,.16);}
   .slides-action .posts-at{margin-bottom:10px;}
@@ -412,6 +425,7 @@
           <div id="dots" class="dots"></div>
           <p id="count" class="count" aria-live="polite"></p>
           <a id="fullsize" class="fullsize" target="_blank" rel="noopener">Open this slide full size</a>
+          <div id="slideChange" class="slide-change hide" role="group" aria-label="Change this slide"></div>
           <div class="caption-card"><h3>Caption</h3><p id="captionText"></p></div>
           <div class="slides-action">
             <p id="postsAt" class="posts-at hide"></p>
@@ -555,6 +569,10 @@
     if(why === "html_not_allowed") return "Plain text only, please.";
     if(why === "bad_section_text") return "Keep it to this one part.";
     if(why === "too_long") return "That's too long for this spot. Please shorten it.";
+    if(why === "change_in_progress") return "A slide is still being changed. Give it a minute.";
+    if(why === "already_approved") return "These slides are approved, so they can't be changed now.";
+    if(why === "nothing_to_undo") return "There's no earlier version of this slide to go back to.";
+    if(why === "not_eligible") return "Instagram posting is off for your account or Instagram isn't connected, so slides can't be changed right now.";
     if(why === "rewrite_failed") return "The rewrite didn't come through. Try again.";
     if(why === "already_sent") return "This already went out to your list, so there's nothing left to hold.";
     if(why === "already_sending") return "The newsletter is already going out, so it can't be changed now.";
@@ -900,6 +918,7 @@
     var u = uiOf(k), mine = pend.source === "owner";
     row.appendChild(mk("p", "nl-new", mine ? "Your words, ready to use" : "New version, ready to use"));
     if(!mine && pend.note) row.appendChild(mk("p", "nl-sub", "From your note: “" + pend.note + "”"));
+    if(!mine && pend.to_owner) row.appendChild(mk("p", "nl-back", pend.to_owner));
     if(inPlace){
       row.appendChild(mk("p", "nl-sub", "It's shown above in place of the original."));
     } else {
@@ -1189,8 +1208,126 @@
     fetch(FN + "?t=" + encodeURIComponent(token)).then(function(r){ return r.json(); }).then(function(d){
       var s = d && d.slides; if(!s || !s.slides) return;
       if(s.status === "approved"){ showApproved(s); }
-      else if(s.can_approve){ showBeforeTap(s); }
+      else { applySlides(s); if(s.can_approve) showBeforeTap(s); }
     }).catch(function(){});
+  }
+
+  // ---- FEA-MY8W8TF5: change one slide. The server's worker makes the change; the page asks where it stands until it is done. ----
+  var slidesView = null, slideUi = {}, slideBox = el("slideChange"), slidePoll = 0, slidePollN = 0;
+  var SLIDE_MAX = { big: 90, line: 80, closing: 60 };
+  function slideUiOf(i){ return slideUi[i] || (slideUi[i] = { mode: "", edit: "note", note: "", big: null, line: null, err: "", saving: false }); }
+  function slideBusy(x){ return !!(x && x.change && x.change.state === "working"); }
+  // The slides as the server has them now: only a picture that changed is loaded again, so nothing jumps while they read or type.
+  function applySlides(s){
+    if(!s || !s.slides || s.slides.length !== slideCount) return;
+    var old = slidesView; slidesView = s;
+    s.slides.forEach(function(x, i){
+      var fig = track.children[i], img = fig.querySelector("img"), was = old && old.slides[i];
+      if(was && was.hash && x.hash && was.hash !== x.hash){ img._ok = false; img.src = x.url; slideUrls[i] = x.url; if(i === current) fullLink.href = x.url; }
+      img.alt = x.alt || ("Slide " + (i + 1));
+      fig.classList.toggle("busy", slideBusy(x)); dotsEl.children[i].classList.toggle("busy", slideBusy(x));
+    });
+    el("captionText").textContent = s.caption || "";
+    paintSlideBox(); paintApprove(); pollSlides();
+    if(old && slideBusy(old.slides[current]) && !slideBusy(s.slides[current])) showBox();
+  }
+  function paintApprove(){
+    var s = slidesView; if(!s || s.status === "approved") return;
+    var imgs = Array.prototype.slice.call(track.querySelectorAll("img")), broken = imgs.some(function(x){ return x._bad; });
+    approveSlides.disabled = broken || !s.can_approve || !imgs.every(function(x){ return x._ok; });
+    if(broken) slidesMsg.textContent = "A slide didn't load. Please reload the page before approving.";
+    else if(s.changing) slidesMsg.textContent = "You can approve the slides once the change is done.";
+    else if(!s.can_approve) slidesMsg.textContent = "These slides can't be approved right now.";
+    else slidesMsg.textContent = "";
+  }
+  function pollSlides(){
+    if(!slidesView || !slidesView.changing){ if(slidePoll) clearTimeout(slidePoll); slidePoll = 0; slidePollN = 0; return; }
+    if(slidePoll) return;
+    slidePoll = setTimeout(function(){
+      fetch(FN + "?t=" + encodeURIComponent(token)).then(function(r){ return r.json(); }).then(function(d){
+        slidePoll = 0; slidePollN++;
+        var s = d && d.slides;
+        if(s && s.status === "approved") showApproved(s);
+        else if(s && s.slides) applySlides(s);
+        else { slidesMsg.textContent = "Your newsletter changed, so the slides are being made again."; pollSlides(); }
+      }).catch(function(){ slidePoll = 0; slidePollN++; pollSlides(); });
+    }, slidePollN > 20 ? 15000 : 6000);
+  }
+  function sendSlide(i, kind){
+    var u = slideUiOf(i), x = slidesView.slides[i], body = { action: "slide_change", slide: i + 1, seen: x.hash, kind: kind };
+    if(kind === "note") body.note = u.note;
+    if(kind === "own"){ body.big = u.big; if(x.words.line != null) body.line = u.line; }
+    u.saving = true; u.err = ""; paintSlideBox();
+    api(body, 30000).then(function(res){
+      u.saving = false;
+      if(res.d.ok){ u.mode = ""; u.note = ""; u.big = null; u.line = null; }
+      else u.err = res.d.error === "not_current" ? "This slide changed since you opened it. Here's the latest, so please check it and try again."
+        : res.d.error === "client_timeout" || res.d.error === "network" ? "That didn't go through. Please try again." : errText(res);
+      if(res.d.slides) applySlides(res.d.slides); else paintSlideBox();
+      if(current === i) showBox();
+    });
+  }
+  function openSlide(i, edit){ var u = slideUiOf(i); u.mode = "editing"; u.edit = edit || u.edit; u.err = ""; u.focus = true;
+    current = i; track.scrollTo({ left: i * step(), behavior: "auto" }); setCurrent(i); // a tap in the middle of a swipe settles on the slide it was for
+    paintSlideBox(); showBox(); }
+  function showBox(){ slideBox.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "auto" }); }
+  function wordsField(u, key, label, max, rows, check){
+    var lab = mk("label", "nl-lab", label), left = mk("span", "left"), ta = mk("textarea", "nl-ta");
+    ta.rows = rows; ta.value = u[key];
+    var paint = function(){ var n = max - ta.value.replace(/\s+/g, " ").trim().length; left.textContent = n < 0 ? (-n) + " too many" : n + " left"; left.className = "left" + (n < 0 ? " over" : ""); };
+    ta.addEventListener("input", function(){ u[key] = ta.value; paint(); check(); });
+    paint(); lab.appendChild(left); lab.appendChild(ta);
+    return { lab: lab, ta: ta };
+  }
+  function editSlide(i, x, u){
+    var own = u.edit === "own", closing = x.words.line == null, first, go;
+    var fits = function(v, max){ v = (v || "").replace(/\s+/g, " ").trim(); return v && v.length <= max; };
+    var check = function(){ go.disabled = u.saving || !(own ? fits(u.big, closing ? SLIDE_MAX.closing : SLIDE_MAX.big) && (closing || fits(u.line, SLIDE_MAX.line)) : fits(u.note, 1000)); };
+    go = btn(u.saving ? "Sending…" : own ? "Use my words" : "Change this slide", "primary grow", function(){ sendSlide(i, own ? "own" : "note"); });
+    if(own){
+      if(u.big == null){ u.big = x.words.big || ""; u.line = x.words.line || ""; }
+      var a = wordsField(u, "big", closing ? "The line on this slide" : "Big words", closing ? SLIDE_MAX.closing : SLIDE_MAX.big, 3, check); first = a.ta; slideBox.appendChild(a.lab);
+      if(!closing) slideBox.appendChild(wordsField(u, "line", "Small line under them", SLIDE_MAX.line, 2, check).lab);
+    } else {
+      var lab = mk("label", "nl-lab", "What's wrong with this slide, or what should it say?"); first = mk("textarea", "nl-ta"); first.rows = 3; first.maxLength = 1000; first.value = u.note;
+      first.placeholder = "For example: that's not how I'd say it, make it plainer";
+      first.addEventListener("input", function(){ u.note = first.value; check(); });
+      lab.appendChild(first); slideBox.appendChild(lab);
+    }
+    slideBox.appendChild(btn(own ? "Tell us what to change instead" : "Type the exact words instead", "link", function(){ openSlide(i, own ? "note" : "own"); }, u.saving));
+    var acts = mk("div", "nl-line"); acts.appendChild(go);
+    acts.appendChild(btn("Cancel", "", function(){ u.mode = ""; u.err = ""; u.big = null; u.line = null; paintSlideBox(); }, u.saving));
+    slideBox.appendChild(acts); check();
+    if(u.focus){ u.focus = false; try { first.focus({ preventScroll: true }); } catch(e){ first.focus(); } }
+  }
+  function paintSlideBox(){
+    var s = slidesView, x = s && s.slides[current];
+    if(!x || !s.can_change || !x.words || s.status === "approved"){ slideBox.classList.add("hide"); slideBox._sig = ""; slidesEl.classList.remove("editing"); return; }
+    var i = current, u = slideUiOf(i), c = x.change, n = i + 1;
+    // Painted again only when something it shows has changed: a check in the background never takes the words, or the keyboard, away from someone typing.
+    var sig = JSON.stringify([i, u.mode, u.edit, u.err, u.saving, u.mode === "editing" ? 0 : [c, x.hash, s.changing], !!u.focus]);
+    if(slideBox._sig === sig) return;
+    slideBox._sig = u.focus ? sig.replace(/true\]$/, "false]") : sig;
+    slidesEl.classList.toggle("editing", u.mode === "editing" && !slideBusy(x));
+    slideBox.textContent = ""; slideBox.classList.remove("hide"); slideBox.setAttribute("aria-label", "Change slide " + n);
+    if(u.mode === "editing" && !slideBusy(x)) editSlide(i, x, u);
+    else if(slideBusy(x)){
+      var p = mk("p", "nl-busy", s.changing ? "Changing this slide. It usually takes under a minute." : "This is taking longer than it should. You can approve the slides as they are, or try again later."); p.setAttribute("role", "status");
+      slideBox.appendChild(p);
+      if(c.note) slideBox.appendChild(mk("p", "nl-sub", "Your note: “" + c.note + "”"));
+      if(s.changing){ var pr = mk("div", "nl-prog"); pr.appendChild(mk("i")); slideBox.appendChild(pr); }
+    } else {
+      var line = mk("div", "nl-line");
+      if(c){
+        slideBox.appendChild(mk("p", "nl-new", "Slide " + n + (c.state !== "done" ? " is as it was" : c.kind === "undo" ? " is back" : " is changed")));
+        if(c.note) slideBox.appendChild(mk("p", "nl-sub", "Your note: “" + c.note + "”"));
+        if(c.to_owner) slideBox.appendChild(mk("p", "said", c.to_owner));
+      }
+      line.appendChild(btn(c ? "Change it again" : "Change this slide", "grow", function(){ openSlide(i); }, u.saving));
+      if(c && c.can_undo) line.appendChild(btn(u.saving ? "Sending…" : "Put the old one back", "grow", function(){ sendSlide(i, "undo"); }, u.saving));
+      slideBox.appendChild(line);
+    }
+    if(u.err){ var er = mk("p", "nl-err", u.err); er.setAttribute("role", "alert"); slideBox.appendChild(er); }
   }
   // The hand-off may still be running when the owner taps (or the page loads): check back a few times, then stop.
   var watching = false;
@@ -1210,7 +1347,7 @@
   }
   var slidesNow = null; // the approved slides as last heard, from the page's load or from a tap on this visit
   function showApproved(s){
-    slidesNow = s;
+    slidesNow = s; slidesView = s; paintSlideBox();
     watchPosting(s);
     var t = postingText(s);
     approveSlides.classList.add("hide");
@@ -1232,6 +1369,7 @@
     countEl.textContent = (i + 1) + " of " + slideCount;
     fullLink.href = slideUrls[i];
     prevBtn.disabled = i === 0; nextBtn.disabled = i === slideCount - 1;
+    paintSlideBox();
   }
   function goTo(i){
     if(i < 0) i = 0; if(i > slideCount - 1) i = slideCount - 1;
@@ -1256,14 +1394,13 @@
     }
     slideCount = s.slides.length; slideUrls = s.slides.map(function(x){ return x.url; });
     track.textContent = ""; dotsEl.textContent = "";
-    var loaded = 0, broken = false;
+    slidesView = s;
     s.slides.forEach(function(x, i){
       var fig = document.createElement("figure"); fig.className = "slide";
       fig.setAttribute("role", "group"); fig.setAttribute("aria-roledescription", "slide"); fig.setAttribute("aria-label", (i + 1) + " of " + slideCount);
       var img = document.createElement("img"); img.alt = x.alt || ("Slide " + (i + 1)); img.decoding = "async"; img.draggable = false;
-      var ready = function(){ loaded++; if(loaded === slideCount && !broken && s.can_approve) approveSlides.disabled = false; };
-      img.addEventListener("load", ready);
-      img.addEventListener("error", function(){ broken = true; slidesMsg.textContent = "A slide didn't load. Please reload the page before approving."; approveSlides.disabled = true; });
+      img.addEventListener("load", function(){ img._ok = true; img._bad = false; paintApprove(); });
+      img.addEventListener("error", function(){ img._bad = true; paintApprove(); });
       img.src = x.url;
       fig.appendChild(img); track.appendChild(fig);
       var b = document.createElement("button"); b.type = "button"; b.className = "dot"; b.setAttribute("aria-label", "Go to slide " + (i + 1) + " of " + slideCount);
@@ -1275,8 +1412,9 @@
     var jump = el("slidesJump"); jump.classList.remove("hide");
     setCurrent(0);
     if(s.status === "approved"){ showApproved(s); }
-    else if(!s.can_approve){ approveSlides.classList.add("hide"); slidesMsg.textContent = "These slides can't be approved right now."; }
+    else if(!s.can_approve && !s.changing){ approveSlides.classList.add("hide"); slidesMsg.textContent = "These slides can't be approved right now."; }
     else {
+      applySlides(s);
       // Said before the tap, from the server's own time (the database decides it), so nobody is surprised by when they go up.
       showBeforeTap(s);
     }
@@ -1304,6 +1442,7 @@
       b.textContent = "\u2713 Approve the slides";
       var why = res.d && res.d.error;
       if(res.status === 410) slidesMsg.textContent = "This link has expired.";
+      else if(why === "change_in_progress" || why === "not_current"){ slidesMsg.textContent = "The slides just changed. Please look at them once more."; refreshSlides(); }
       else if(why === "not_eligible") { b.disabled = true; slidesMsg.textContent = "These slides can't be approved right now. Instagram posting is off for your account or Instagram isn't connected."; }
       else { b.disabled = false; slidesMsg.textContent = "Couldn't approve the slides. Please try again."; }
     }).catch(function(){ b.disabled = false; b.textContent = "\u2713 Approve the slides"; slidesMsg.textContent = "Couldn't approve the slides. Please try again."; });
